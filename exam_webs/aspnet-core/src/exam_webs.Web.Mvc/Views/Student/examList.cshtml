@@ -1,0 +1,99 @@
+@{
+    ViewBag.Title = "Thư viện Đề thi";
+    Layout = "~/Views/Shared/_Layout.cshtml"; // Sử dụng layout mặc định của ASP.NET Boilerplate
+}
+
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-12 text-center">
+            <h2 class="font-weight-bold text-primary">Thư viện Đề thi TOEIC Reading</h2>
+            <p class="text-muted">Hoàn thành các bài thi dưới đây để cải thiện kỹ năng đọc hiểu của bạn. <br /> Chúc bạn
+                đạt kết quả tốt!</p>
+            </div>
+        </div>
+
+        <div class="row mb-4 bg-light p-3 rounded shadow-sm">
+            <div class="col-md-6 mb-2 mb-md-0">
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-search"></i></span>
+                    <input type="text" class="form-control" placeholder="Tìm kiếm tên đề thi...">
+                </div>
+            </div>
+            <div class="col-md-3 mb-2 mb-md-0">
+                <select class="form-select">
+                    <option value="">Tất cả trạng thái</option>
+                    <option value="new">Mới</option>
+                    <option value="completed">Đã hoàn thành</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select class="form-select">
+                    <option value="">Độ khó: Tất cả</option>
+                    <option value="easy">Dễ</option>
+                    <option value="medium">Trung bình</option>
+                    <option value="hard">Khó</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card h-100 shadow-sm border-primary">
+                    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                        <span class="badge bg-light text-primary">MỚI</span>
+                    </div>
+                    <div class="card-body">
+                        <small class="text-muted">Reading - Part 5,6,7</small>
+                        <h5 class="card-title mt-2 font-weight-bold">TOEIC Reading Actual Test 01 - Trích xuất từ đề thi
+                            thật</h5>
+                            <div class="d-flex justify-content-between mt-3 text-muted">
+                                <span><i class="far fa-clock"></i> 75 Phút</span> <span><i class="fas fa-list-ol"></i> 100
+                                Câu</span>
+                            </div>
+                            <div class="d-flex justify-content-between mt-2 text-muted">
+                                <span><i class="fas fa-chart-bar"></i> Trung bình</span> <span><i class="fas fa-users"></i> 1.2k
+                                Lượt làm</span>
+                            </div>
+                        </div>
+                        <div class="card-footer bg-white border-0 text-center pb-3">
+                            <a href="@Url.Action("TakeExam", "Exam", new { id = 1 })" class="btn btn-primary w-100"><i
+                                class="fas fa-play-circle"></i> Bắt đầu làm bài</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4 col-md-6 mb-4">
+                        <div class="card h-100 shadow-sm border-success">
+                            <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                                <span class="badge bg-light text-success"><i class="fas fa-check"></i> ĐÃ HOÀN THÀNH</span>
+                            </div>
+                            <div class="card-body">
+                                <small class="text-muted">Reading Practice</small>
+                                <h5 class="card-title mt-2 font-weight-bold">TOEIC Reading Test 02 - Hacker ETS 2023 Format</h5>
+                                <div class="mt-4 p-2 bg-light rounded text-center">
+                                    <small class="text-muted d-block mb-1">KẾT QUẢ BÀI LÀM GẦN NHẤT</small>
+                                    <h4 class="text-success font-weight-bold mb-0">85 <span class="text-muted"
+                                                                                                style="font-size: 1rem;">/ 100 câu đúng</span></h4>
+                                        <div class="progress mt-2" style="height: 5px;">
+                                            <div class="progress-bar bg-success" role="progressbar" style="width: 85%;"
+                                                 aria-valuenow="85" aria-valuemin="0" aria-valuemax="100"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-footer bg-white border-0 pb-3">
+                                    <div class="row g-2">
+                                        <div class="col-6">
+                                            <a href="@Url.Action("Result", "Exam", new { id = 2 })"
+                                               class="btn btn-outline-success w-100"><i class="fas fa-chart-pie"></i> Chi tiết</a>
+                                        </div>
+                                        <div class="col-6">
+                                            <a href="@Url.Action("TakeExam", "Exam", new { id = 2 })" class="btn btn-dark w-100"><i
+                                                class="fas fa-redo"></i> Thi lại</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
