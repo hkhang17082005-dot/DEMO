@@ -24,191 +24,191 @@ namespace exam_webs.Web.Tests;
 
 public abstract class exam_websWebTestBase : AbpAspNetCoreIntegratedTestBase<Startup>
 {
-    protected static readonly Lazy<string> ContentRootFolder;
+   protected static readonly Lazy<string> ContentRootFolder;
 
-    static exam_websWebTestBase()
-    {
-        ContentRootFolder = new Lazy<string>(WebContentDirectoryFinder.CalculateContentRootFolder, true);
-    }
+   static exam_websWebTestBase()
+   {
+      ContentRootFolder = new Lazy<string>(WebContentDirectoryFinder.CalculateContentRootFolder, true);
+   }
 
-    protected override IWebHostBuilder CreateWebHostBuilder()
-    {
-        return base
-            .CreateWebHostBuilder()
-            .UseContentRoot(ContentRootFolder.Value)
-            .UseSetting(WebHostDefaults.ApplicationKey, typeof(exam_websWebMvcModule).Assembly.FullName);
-    }
+   protected override IWebHostBuilder CreateWebHostBuilder()
+   {
+      return base
+          .CreateWebHostBuilder()
+          .UseContentRoot(ContentRootFolder.Value)
+          .UseSetting(WebHostDefaults.ApplicationKey, typeof(Exam_websWebMvcModule).Assembly.FullName);
+   }
 
-    #region Get response
+   #region Get response
 
-    protected async Task<T> GetResponseAsObjectAsync<T>(string url,
-        HttpStatusCode expectedStatusCode = HttpStatusCode.OK)
-    {
-        var strResponse = await GetResponseAsStringAsync(url, expectedStatusCode);
-        return JsonSerializer.Deserialize<T>(strResponse, new JsonSerializerOptions()
-        {
-            PropertyNamingPolicy = JsonNamingPolicy.CamelCase
-        });
-    }
+   protected async Task<T> GetResponseAsObjectAsync<T>(string url,
+       HttpStatusCode expectedStatusCode = HttpStatusCode.OK)
+   {
+      var strResponse = await GetResponseAsStringAsync(url, expectedStatusCode);
+      return JsonSerializer.Deserialize<T>(strResponse, new JsonSerializerOptions()
+      {
+         PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+      });
+   }
 
-    protected async Task<string> GetResponseAsStringAsync(string url,
-        HttpStatusCode expectedStatusCode = HttpStatusCode.OK)
-    {
-        var response = await GetResponseAsync(url, expectedStatusCode);
-        return await response.Content.ReadAsStringAsync();
-    }
+   protected async Task<string> GetResponseAsStringAsync(string url,
+       HttpStatusCode expectedStatusCode = HttpStatusCode.OK)
+   {
+      var response = await GetResponseAsync(url, expectedStatusCode);
+      return await response.Content.ReadAsStringAsync();
+   }
 
-    protected async Task<HttpResponseMessage> GetResponseAsync(string url,
-        HttpStatusCode expectedStatusCode = HttpStatusCode.OK)
-    {
-        var response = await Client.GetAsync(url);
-        response.StatusCode.ShouldBe(expectedStatusCode);
-        return response;
-    }
+   protected async Task<HttpResponseMessage> GetResponseAsync(string url,
+       HttpStatusCode expectedStatusCode = HttpStatusCode.OK)
+   {
+      var response = await Client.GetAsync(url);
+      response.StatusCode.ShouldBe(expectedStatusCode);
+      return response;
+   }
 
-    #endregion
+   #endregion
 
-    #region Authenticate
+   #region Authenticate
 
-    /// <summary>
-    /// /api/TokenAuth/Authenticate
-    /// TokenAuthController
-    /// </summary>
-    /// <param name="tenancyName"></param>
-    /// <param name="input"></param>
-    /// <returns></returns>
-    protected async Task AuthenticateAsync(string tenancyName, AuthenticateModel input)
-    {
-        if (tenancyName.IsNullOrWhiteSpace())
-        {
-            var tenant = UsingDbContext(context => context.Tenants.FirstOrDefault(t => t.TenancyName == tenancyName));
-            if (tenant != null)
-            {
-                AbpSession.TenantId = tenant.Id;
-                Client.DefaultRequestHeaders.Add("Abp-TenantId", tenant.Id.ToString());  //Set TenantId
-            }
-        }
+   /// <summary>
+   /// /api/TokenAuth/Authenticate
+   /// TokenAuthController
+   /// </summary>
+   /// <param name="tenancyName"></param>
+   /// <param name="input"></param>
+   /// <returns></returns>
+   protected async Task AuthenticateAsync(string tenancyName, AuthenticateModel input)
+   {
+      if (tenancyName.IsNullOrWhiteSpace())
+      {
+         var tenant = UsingDbContext(context => context.Tenants.FirstOrDefault(t => t.TenancyName == tenancyName));
+         if (tenant != null)
+         {
+            AbpSession.TenantId = tenant.Id;
+            Client.DefaultRequestHeaders.Add("Abp-TenantId", tenant.Id.ToString());  //Set TenantId
+         }
+      }
 
-        var response = await Client.PostAsync("/api/TokenAuth/Authenticate",
-            new StringContent(input.ToJsonString(), Encoding.UTF8, "application/json"));
-        response.StatusCode.ShouldBe(HttpStatusCode.OK);
-        var result = JsonSerializer.Deserialize<AjaxResponse<AuthenticateResultModel>>(await response.Content.ReadAsStringAsync(), new JsonSerializerOptions()
-        {
-            PropertyNamingPolicy = JsonNamingPolicy.CamelCase
-        });
-        Client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", result.Result.AccessToken);
+      var response = await Client.PostAsync("/api/TokenAuth/Authenticate",
+          new StringContent(input.ToJsonString(), Encoding.UTF8, "application/json"));
+      response.StatusCode.ShouldBe(HttpStatusCode.OK);
+      var result = JsonSerializer.Deserialize<AjaxResponse<AuthenticateResultModel>>(await response.Content.ReadAsStringAsync(), new JsonSerializerOptions()
+      {
+         PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+      });
+      Client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", result.Result.AccessToken);
 
-        AbpSession.UserId = result.Result.UserId;
-    }
+      AbpSession.UserId = result.Result.UserId;
+   }
 
-    #endregion
+   #endregion
 
-    #region Login
+   #region Login
 
-    protected void LoginAsHostAdmin()
-    {
-        LoginAsHost(AbpUserBase.AdminUserName);
-    }
+   protected void LoginAsHostAdmin()
+   {
+      LoginAsHost(AbpUserBase.AdminUserName);
+   }
 
-    protected void LoginAsDefaultTenantAdmin()
-    {
-        LoginAsTenant(AbpTenantBase.DefaultTenantName, AbpUserBase.AdminUserName);
-    }
+   protected void LoginAsDefaultTenantAdmin()
+   {
+      LoginAsTenant(AbpTenantBase.DefaultTenantName, AbpUserBase.AdminUserName);
+   }
 
-    protected void LoginAsHost(string userName)
-    {
-        AbpSession.TenantId = null;
+   protected void LoginAsHost(string userName)
+   {
+      AbpSession.TenantId = null;
 
-        var user =
-            UsingDbContext(
-                context =>
-                    context.Users.FirstOrDefault(u => u.TenantId == AbpSession.TenantId && u.UserName == userName));
-        if (user == null)
-        {
-            throw new Exception("There is no user: " + userName + " for host.");
-        }
+      var user =
+          UsingDbContext(
+              context =>
+                  context.Users.FirstOrDefault(u => u.TenantId == AbpSession.TenantId && u.UserName == userName));
+      if (user == null)
+      {
+         throw new Exception("There is no user: " + userName + " for host.");
+      }
 
-        AbpSession.UserId = user.Id;
-    }
+      AbpSession.UserId = user.Id;
+   }
 
-    protected void LoginAsTenant(string tenancyName, string userName)
-    {
-        var tenant = UsingDbContext(context => context.Tenants.FirstOrDefault(t => t.TenancyName == tenancyName));
-        if (tenant == null)
-        {
-            throw new Exception("There is no tenant: " + tenancyName);
-        }
+   protected void LoginAsTenant(string tenancyName, string userName)
+   {
+      var tenant = UsingDbContext(context => context.Tenants.FirstOrDefault(t => t.TenancyName == tenancyName));
+      if (tenant == null)
+      {
+         throw new Exception("There is no tenant: " + tenancyName);
+      }
 
-        AbpSession.TenantId = tenant.Id;
+      AbpSession.TenantId = tenant.Id;
 
-        var user =
-            UsingDbContext(
-                context =>
-                    context.Users.FirstOrDefault(u => u.TenantId == AbpSession.TenantId && u.UserName == userName));
-        if (user == null)
-        {
-            throw new Exception("There is no user: " + userName + " for tenant: " + tenancyName);
-        }
+      var user =
+          UsingDbContext(
+              context =>
+                  context.Users.FirstOrDefault(u => u.TenantId == AbpSession.TenantId && u.UserName == userName));
+      if (user == null)
+      {
+         throw new Exception("There is no user: " + userName + " for tenant: " + tenancyName);
+      }
 
-        AbpSession.UserId = user.Id;
-    }
+      AbpSession.UserId = user.Id;
+   }
 
-    #endregion
+   #endregion
 
-    #region UsingDbContext
+   #region UsingDbContext
 
-    protected void UsingDbContext(Action<exam_websDbContext> action)
-    {
-        using (var context = IocManager.Resolve<exam_websDbContext>())
-        {
-            action(context);
-            context.SaveChanges();
-        }
-    }
+   protected void UsingDbContext(Action<Exam_websDbContext> action)
+   {
+      using (var context = IocManager.Resolve<Exam_websDbContext>())
+      {
+         action(context);
+         context.SaveChanges();
+      }
+   }
 
-    protected T UsingDbContext<T>(Func<exam_websDbContext, T> func)
-    {
-        T result;
+   protected T UsingDbContext<T>(Func<Exam_websDbContext, T> func)
+   {
+      T result;
 
-        using (var context = IocManager.Resolve<exam_websDbContext>())
-        {
-            result = func(context);
-            context.SaveChanges();
-        }
+      using (var context = IocManager.Resolve<Exam_websDbContext>())
+      {
+         result = func(context);
+         context.SaveChanges();
+      }
 
-        return result;
-    }
+      return result;
+   }
 
-    protected async Task UsingDbContextAsync(Func<exam_websDbContext, Task> action)
-    {
-        using (var context = IocManager.Resolve<exam_websDbContext>())
-        {
-            await action(context);
-            await context.SaveChangesAsync(true);
-        }
-    }
+   protected async Task UsingDbContextAsync(Func<Exam_websDbContext, Task> action)
+   {
+      using (var context = IocManager.Resolve<Exam_websDbContext>())
+      {
+         await action(context);
+         await context.SaveChangesAsync(true);
+      }
+   }
 
-    protected async Task<T> UsingDbContextAsync<T>(Func<exam_websDbContext, Task<T>> func)
-    {
-        T result;
+   protected async Task<T> UsingDbContextAsync<T>(Func<Exam_websDbContext, Task<T>> func)
+   {
+      T result;
 
-        using (var context = IocManager.Resolve<exam_websDbContext>())
-        {
-            result = await func(context);
-            await context.SaveChangesAsync(true);
-        }
+      using (var context = IocManager.Resolve<Exam_websDbContext>())
+      {
+         result = await func(context);
+         await context.SaveChangesAsync(true);
+      }
 
-        return result;
-    }
+      return result;
+   }
 
-    #endregion
+   #endregion
 
-    #region ParseHtml
+   #region ParseHtml
 
-    protected IHtmlDocument ParseHtml(string htmlString)
-    {
-        return new HtmlParser().ParseDocument(htmlString);
-    }
+   protected IHtmlDocument ParseHtml(string htmlString)
+   {
+      return new HtmlParser().ParseDocument(htmlString);
+   }
 
-    #endregion
+   #endregion
 }

@@ -11,42 +11,42 @@ namespace exam_webs.Web;
 /// </summary>
 public static class WebContentDirectoryFinder
 {
-    public static string CalculateContentRootFolder()
-    {
-        var coreAssemblyDirectoryPath = Path.GetDirectoryName(typeof(exam_websCoreModule).GetAssembly().Location);
-        if (coreAssemblyDirectoryPath == null)
-        {
-            throw new Exception("Could not find location of exam_webs.Core assembly!");
-        }
+   public static string CalculateContentRootFolder()
+   {
+      var coreAssemblyDirectoryPath = Path.GetDirectoryName(typeof(exam_websCoreModule).GetAssembly().Location);
+      if (coreAssemblyDirectoryPath == null)
+      {
+         throw new Exception("Could not find location of exam_webs.Core assembly!");
+      }
 
-        var directoryInfo = new DirectoryInfo(coreAssemblyDirectoryPath);
-        while (!DirectoryContains(directoryInfo.FullName, "exam_webs.sln"))
-        {
-            if (directoryInfo.Parent == null)
-            {
-                throw new Exception("Could not find content root folder!");
-            }
+      var directoryInfo = new DirectoryInfo(coreAssemblyDirectoryPath);
+      while (!DirectoryContains(directoryInfo.FullName, "exam_webs.slnx"))
+      {
+         if (directoryInfo.Parent == null)
+         {
+            throw new Exception("Could not find content root folder!");
+         }
 
-            directoryInfo = directoryInfo.Parent;
-        }
+         directoryInfo = directoryInfo.Parent;
+      }
 
-        var webMvcFolder = Path.Combine(directoryInfo.FullName, "src", "exam_webs.Web.Mvc");
-        if (Directory.Exists(webMvcFolder))
-        {
-            return webMvcFolder;
-        }
+      var webMvcFolder = Path.Combine(directoryInfo.FullName, "src", "exam_webs.Web.Mvc");
+      if (Directory.Exists(webMvcFolder))
+      {
+         return webMvcFolder;
+      }
 
-        var webHostFolder = Path.Combine(directoryInfo.FullName, "src", "exam_webs.Web.Host");
-        if (Directory.Exists(webHostFolder))
-        {
-            return webHostFolder;
-        }
+      var webHostFolder = Path.Combine(directoryInfo.FullName, "src", "exam_webs.Web.Host");
+      if (Directory.Exists(webHostFolder))
+      {
+         return webHostFolder;
+      }
 
-        throw new Exception("Could not find root folder of the web project!");
-    }
+      throw new Exception("Could not find root folder of the web project!");
+   }
 
-    private static bool DirectoryContains(string directory, string fileName)
-    {
-        return Directory.GetFiles(directory).Any(filePath => string.Equals(Path.GetFileName(filePath), fileName));
-    }
+   private static bool DirectoryContains(string directory, string fileName)
+   {
+      return Directory.GetFiles(directory).Any(filePath => string.Equals(Path.GetFileName(filePath), fileName));
+   }
 }

@@ -20,81 +20,75 @@ using System.Text.Unicode;
 
 namespace exam_webs.Web.Startup;
 
-public class Startup
+public class Startup(IWebHostEnvironment env)
 {
-    private readonly IWebHostEnvironment _hostingEnvironment;
-    private readonly IConfigurationRoot _appConfiguration;
+   private readonly IWebHostEnvironment _hostingEnvironment = env;
+   private readonly IConfigurationRoot _appConfiguration = env.GetAppConfiguration();
 
-    public Startup(IWebHostEnvironment env)
-    {
-        _hostingEnvironment = env;
-        _appConfiguration = env.GetAppConfiguration();
-    }
+   public void ConfigureServices(IServiceCollection services)
+   {
+      // MVC
+      services.AddControllersWithViews(
+              options =>
+              {
+                 options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+                 options.Filters.Add(new AbpAutoValidateAntiforgeryTokenAttribute());
+              }
+          );
 
-    public void ConfigureServices(IServiceCollection services)
-    {
-        // MVC
-        services.AddControllersWithViews(
-                options =>
-                {
-                    options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
-                    options.Filters.Add(new AbpAutoValidateAntiforgeryTokenAttribute());
-                }
-            );
+      IdentityRegistrar.Register(services);
+      AuthConfigurer.Configure(services, _appConfiguration);
 
-        IdentityRegistrar.Register(services);
-        AuthConfigurer.Configure(services, _appConfiguration);
+      services.Configure<WebEncoderOptions>(options =>
+      {
+         options.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All);
+      });
 
-        services.Configure<WebEncoderOptions>(options =>
-        {
-            options.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All);
-        });
+      services.AddScoped<IWebResourceManager, WebResourceManager>();
 
-        services.AddScoped<IWebResourceManager, WebResourceManager>();
+      services.AddSignalR();
 
-        services.AddSignalR();
+      // Configure Abp and Dependency Injection
+      services.AddAbpWithoutCreatingServiceProvider<Exam_websWebMvcModule>(
+          // Configure Log4Net logging
+          options => options.IocManager.IocContainer.AddFacility<LoggingFacility>(
+              f => f.UseAbpLog4Net().WithConfig(
+                  _hostingEnvironment.IsDevelopment()
+                      ? "log4net.config"
+                      : "log4net.Production.config"
+                  )
+          )
+      );
+   }
 
-        // Configure Abp and Dependency Injection
-        services.AddAbpWithoutCreatingServiceProvider<exam_websWebMvcModule>(
-            // Configure Log4Net logging
-            options => options.IocManager.IocContainer.AddFacility<LoggingFacility>(
-                f => f.UseAbpLog4Net().WithConfig(
-                    _hostingEnvironment.IsDevelopment()
-                        ? "log4net.config"
-                        : "log4net.Production.config"
-                    )
-            )
-        );
-    }
+   public void Configure(IApplicationBuilder app, IWebHostEnvironment env, ILoggerFactory loggerFactory)
+   {
+      app.UseAbp(); // Initializes ABP framework.
 
-    public void Configure(IApplicationBuilder app, IWebHostEnvironment env, ILoggerFactory loggerFactory)
-    {
-        app.UseAbp(); // Initializes ABP framework.
+      if (env.IsDevelopment())
+      {
+         app.UseDeveloperExceptionPage();
+      }
+      else
+      {
+         app.UseExceptionHandler("/Error");
+      }
 
-        if (env.IsDevelopment())
-        {
-            app.UseDeveloperExceptionPage();
-        }
-        else
-        {
-            app.UseExceptionHandler("/Error");
-        }
+      app.UseStaticFiles();
 
-        app.UseStaticFiles();
+      app.UseRouting();
 
-        app.UseRouting();
+      app.UseAuthentication();
 
-        app.UseAuthentication();
+      app.UseJwtTokenMiddleware();
 
-        app.UseJwtTokenMiddleware();
+      app.UseAuthorization();
 
-        app.UseAuthorization();
-
-        app.UseEndpoints(endpoints =>
-        {
-            endpoints.MapHub<AbpCommonHub>("/signalr");
-            endpoints.MapControllerRoute("default", "{controller=Home}/{action=Index}/{id?}");
-            endpoints.MapControllerRoute("defaultWithArea", "{area}/{controller=Home}/{action=Index}/{id?}");
-        });
-    }
+      app.UseEndpoints(endpoints =>
+      {
+         endpoints.MapHub<AbpCommonHub>("/signalr");
+         endpoints.MapControllerRoute("default", "{controller=Home}/{action=Index}/{id?}");
+         endpoints.MapControllerRoute("defaultWithArea", "{area}/{controller=Home}/{action=Index}/{id?}");
+      });
+   }
 }

@@ -9,12 +9,12 @@ using Microsoft.Extensions.Configuration;
 
 namespace exam_webs.Migrator;
 
-[DependsOn(typeof(exam_websEntityFrameworkModule))]
+[DependsOn(typeof(Exam_websEntityFrameworkModule))]
 public class exam_websMigratorModule : AbpModule
 {
    private readonly IConfigurationRoot _appConfiguration;
 
-   public exam_websMigratorModule(exam_websEntityFrameworkModule abpProjectNameEntityFrameworkModule)
+   public exam_websMigratorModule(Exam_websEntityFrameworkModule abpProjectNameEntityFrameworkModule)
    {
       abpProjectNameEntityFrameworkModule.SkipDbSeed = true;
 

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+   <xs:element name="Project">
+      <xs:complexType>
+         <xs:sequence>
+            <xs:element name="PropertyGroup">
+               <xs:complexType>
+                  <xs:sequence>
+                     <xs:element name="AssemblyName" type="xs:string" />
+                     <xs:element name="OutputType" type="xs:string" />
+                     <xs:element name="PackageId" type="xs:string" />
+                     <xs:element name="UserSecretsId" type="xs:string" />
+                     <xs:element name="RootNamespace" type="xs:string" />
+                     <xs:element name="TargetFramework" type="xs:string" />
+                     <xs:element name="AssetTargetFallback" type="xs:string" />
+                     <xs:element name="AutoGenerateBindingRedirects" type="xs:string" />
+                     <xs:element name="GenerateBindingRedirectsOutputType" type="xs:string" />
+                     <xs:element name="GenerateRuntimeConfigurationFiles" type="xs:string" />
+                     <xs:element name="PreserveCompilationContext" type="xs:string" />
+                     <xs:element name="MvcRazorExcludeRefAssembliesFromPublish" type="xs:string" />
+                     <xs:element name="PreserveCompilationReferences" type="xs:string" />
+                  </xs:sequence>
+               </xs:complexType>
+            </xs:element>
+            <xs:element name="ItemGroup" maxOccurs="unbounded">
+               <xs:complexType>
+                  <xs:sequence minOccurs="0">
+                     <xs:element name="Content" minOccurs="0">
+                        <xs:complexType>
+                           <xs:attribute name="Include" use="required" />
+                        </xs:complexType>
+                     </xs:element>
+                     <xs:element name="None" minOccurs="0">
+                        <xs:complexType>
+                           <xs:sequence minOccurs="0">
+                              <xs:element name="CopyToOutputDirectory" minOccurs="0"
+                                 type="xs:string" />
+                              <xs:element name="CopyToPublishDirectory" minOccurs="0"
+                                 type="xs:string" />
+                           </xs:sequence>
+                           <xs:attribute name="Update" use="required" />
+                        </xs:complexType>
+                     </xs:element>
+                     <xs:element name="ProjectReference" minOccurs="0">
+                        <xs:complexType>
+                           <xs:attribute name="Include" use="required" />
+                        </xs:complexType>
+                     </xs:element>
+                     <xs:element name="PackageReference" minOccurs="0">
+                        <xs:complexType>
+                           <xs:sequence minOccurs="0">
+                              <xs:element name="PrivateAssets" minOccurs="0" type="xs:string" />
+                              <xs:element name="IncludeAssets" minOccurs="0" type="xs:string" />
+                           </xs:sequence>
+                           <xs:attribute name="Include" use="required" />
+                           <xs:attribute name="Version" use="required" />
+                        </xs:complexType>
+                     </xs:element>
+                  </xs:sequence>
+               </xs:complexType>
+            </xs:element>
+         </xs:sequence>
+         <xs:attribute name="Sdk" use="required" />
+      </xs:complexType>
+   </xs:element>
+</xs:schema>

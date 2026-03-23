@@ -1,0 +1,164 @@
+@using exam_webs.Web.Controllers.apis.Exam
+@model List<ExamDTO>
+@{
+   ViewBag.CurrentPageName = "Exams";
+}
+
+<style>
+   /* Hiệu ứng hover cho Card */
+   .exam-card {
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      border-radius: 15px;
+      overflow: hidden;
+      border: none;
+   }
+
+   .exam-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15) !important;
+   }
+
+   /* Gradient cho header của card */
+   .card-gradient-active {
+      background: linear-gradient(45deg, #28a745, #58d68d);
+      color: white;
+   }
+
+   .card-gradient-closed {
+      background: linear-gradient(45deg, #6c757d, #adb5bd);
+      color: white;
+   }
+
+   /* Chấm xanh nhấp nháy cho bài thi đang mở */
+   .status-pulse {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      background-color: #28a745;
+      border-radius: 50%;
+      margin-right: 5px;
+      box-shadow: 0 0 0 rgba(40, 167, 69, 0.4);
+      animation: pulse 2s infinite;
+   }
+
+   @@keyframes pulse {
+      0% {
+         box-shadow: 0 0 0 0 rgba(40, 167, 69, 0.4);
+      }
+
+      70% {
+         box-shadow: 0 0 0 10px rgba(40, 167, 69, 0);
+      }
+
+      100% {
+         box-shadow: 0 0 0 0 rgba(40, 167, 69, 0);
+      }
+   }
+</style>
+
+<section class="content-header">
+   <div class="container-fluid">
+      <div class="row mb-3 align-items-center">
+         <div class="col-sm-6">
+            <h1 class="font-weight-bold text-primary">
+               <i class="fas fa-file-signature mr-2"></i>Quản lý bài thi
+            </h1>
+         </div>
+         <div class="col-sm-6 text-right">
+            <a href="/Exam/Create" class="btn btn-primary btn-lg shadow-sm">
+               <i class="fa fa-plus-circle"></i> Tạo bài thi mới
+            </a>
+         </div>
+      </div>
+   </div>
+</section>
+
+<section class="content">
+   <div class="container-fluid">
+      <div class="row">
+         @if (Model == null || !Model.Any())
+         {
+            <div class="col-12 text-center py-5">
+               <img src="https://cdn-icons-png.flaticon.com" style="width: 100px; opacity: 0.5" />
+               <p class="text-muted mt-3">Chưa có bài thi nào được tạo.</p>
+            </div>
+         }
+         else
+         {
+            @foreach (var exam in Model)
+            {
+               <div class="col-12 col-sm-6 col-md-4 d-flex align-items-stretch flex-column mb-4">
+                  <div class="card exam-card bg-white d-fill shadow-sm">
+                     <!-- Header với màu sắc theo trạng thái -->
+                     <div class="card-header @(exam.IsActive ? "card-gradient-active" : "card-gradient-closed")">
+                        <small class="font-weight-bold">ID: #@exam.Id</small>
+                     </div>
+
+                     <div class="card-body pt-3">
+                        <!-- Tiêu đề và mô tả -->
+                        <h2 class="lead font-weight-bold text-dark mb-1">@exam.Name</h2>
+                        <p class="text-muted text-sm mb-3"
+                           style="height: 40px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
+                           @(string.IsNullOrEmpty(exam.Description) ? "Không có mô tả cho bài thi này." : exam.Description)
+                        </p>
+
+                        <!-- Khung thống kê 2x2 -->
+                        <div class="bg-light rounded p-2">
+                           <div class="row no-gutters">
+                              <!-- Thời gian -->
+                              <div class="col-6 border-right border-bottom p-2">
+                                 <small class="text-muted d-block text-uppercase" style="font-size: 0.65rem;">
+                                    <i class="fas fa-clock text-warning mr-1"></i> Thời gian
+                                 </small>
+                                 <span class="font-weight-bold">@exam.DurationMinutes phút</span>
+                              </div>
+
+                              <!-- Trạng thái -->
+                              <div class="col-6 border-bottom p-2 pl-3">
+                                 <small class="text-muted d-block text-uppercase" style="font-size: 0.65rem;">
+                                    <i class="fas fa-info-circle text-info mr-1"></i> Trạng thái
+                                 </small>
+                                 @if (exam.IsActive)
+                                 {
+                                    <span class="text-success font-weight-bold"><span class="status-pulse"></span>Mở</span>
+                                 }
+                                 else
+                                 {
+                                    <span class="text-secondary font-weight-bold">Đóng</span>
+                                 }
+                              </div>
+
+                              <!-- Lượt thi -->
+                              <div class="col-6 border-right p-2">
+                                 <small class="text-muted d-block text-uppercase" style="font-size: 0.65rem;">
+                                    <i class="fas fa-users text-primary mr-1"></i> Đã thi
+                                 </small>
+                                 <span class="font-weight-bold text-dark">@exam.TotalParticipants.ToString("N0")</span>
+                              </div>
+
+                              <!-- Điểm trung bình -->
+                              <div class="col-6 p-2 pl-3">
+                                 <small class="text-muted d-block text-uppercase" style="font-size: 0.65rem;">
+                                    <i class="fas fa-chart-line text-purple mr-1"></i> Điểm TB
+                                 </small>
+                                 <span class="font-weight-bold text-danger">@exam.AverageScore.ToString("0.0")</span>
+                              </div>
+                           </div>
+                        </div>
+                     </div>
+
+                     <div class="card-footer bg-transparent border-top-0">
+                        <div class="btn-group w-100">
+                           <a asp-action="GetDetails"                                 asp-route-id="@exam.Id"
+                              class="btn btn-primary btn-sm rounded shadow-sm">
+                              <i class="fas fa-eye"></i> Xem chi tiết
+                           </a>
+                        </div>
+                     </div>
+                  </div>
+               </div>
+            }
+         }
+      </div>
+   </div>
+</section>

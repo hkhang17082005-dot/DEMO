@@ -4,16 +4,16 @@ using Microsoft.AspNetCore.Identity;
 
 namespace exam_webs.Controllers
 {
-    public abstract class exam_websControllerBase : AbpController
-    {
-        protected exam_websControllerBase()
-        {
-            LocalizationSourceName = exam_websConsts.LocalizationSourceName;
-        }
+   public abstract class Exam_websControllerBase : AbpController
+   {
+      protected Exam_websControllerBase()
+      {
+         LocalizationSourceName = exam_websConsts.LocalizationSourceName;
+      }
 
-        protected void CheckErrors(IdentityResult identityResult)
-        {
-            identityResult.CheckErrors(LocalizationManager);
-        }
-    }
+      protected void CheckErrors(IdentityResult identityResult)
+      {
+         identityResult.CheckErrors(LocalizationManager);
+      }
+   }
 }

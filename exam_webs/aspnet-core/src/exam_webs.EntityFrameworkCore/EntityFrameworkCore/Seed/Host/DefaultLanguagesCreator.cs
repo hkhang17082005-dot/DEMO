@@ -8,14 +8,14 @@ namespace exam_webs.EntityFrameworkCore.Seed.Host;
 
 public class DefaultLanguagesCreator
 {
-    public static List<ApplicationLanguage> InitialLanguages => GetInitialLanguages();
+   public static List<ApplicationLanguage> InitialLanguages => GetInitialLanguages();
 
-    private readonly exam_websDbContext _context;
+   private readonly Exam_websDbContext _context;
 
-    private static List<ApplicationLanguage> GetInitialLanguages()
-    {
-        var tenantId = exam_websConsts.MultiTenancyEnabled ? null : (int?)MultiTenancyConsts.DefaultTenantId;
-        return new List<ApplicationLanguage>
+   private static List<ApplicationLanguage> GetInitialLanguages()
+   {
+      var tenantId = exam_websConsts.MultiTenancyEnabled ? null : (int?)MultiTenancyConsts.DefaultTenantId;
+      return new List<ApplicationLanguage>
         {
             new ApplicationLanguage(tenantId, "en", "English", "famfamfam-flags us"),
             new ApplicationLanguage(tenantId, "ar", "العربية", "famfamfam-flags sa"),
@@ -31,34 +31,34 @@ public class DefaultLanguagesCreator
             new ApplicationLanguage(tenantId, "nl", "Nederlands", "famfamfam-flags nl"),
             new ApplicationLanguage(tenantId, "ja", "日本語", "famfamfam-flags jp")
         };
-    }
+   }
 
-    public DefaultLanguagesCreator(exam_websDbContext context)
-    {
-        _context = context;
-    }
+   public DefaultLanguagesCreator(Exam_websDbContext context)
+   {
+      _context = context;
+   }
 
-    public void Create()
-    {
-        CreateLanguages();
-    }
+   public void Create()
+   {
+      CreateLanguages();
+   }
 
-    private void CreateLanguages()
-    {
-        foreach (var language in InitialLanguages)
-        {
-            AddLanguageIfNotExists(language);
-        }
-    }
+   private void CreateLanguages()
+   {
+      foreach (var language in InitialLanguages)
+      {
+         AddLanguageIfNotExists(language);
+      }
+   }
 
-    private void AddLanguageIfNotExists(ApplicationLanguage language)
-    {
-        if (_context.Languages.IgnoreQueryFilters().Any(l => l.TenantId == language.TenantId && l.Name == language.Name))
-        {
-            return;
-        }
+   private void AddLanguageIfNotExists(ApplicationLanguage language)
+   {
+      if (_context.Languages.IgnoreQueryFilters().Any(l => l.TenantId == language.TenantId && l.Name == language.Name))
+      {
+         return;
+      }
 
-        _context.Languages.Add(language);
-        _context.SaveChanges();
-    }
+      _context.Languages.Add(language);
+      _context.SaveChanges();
+   }
 }

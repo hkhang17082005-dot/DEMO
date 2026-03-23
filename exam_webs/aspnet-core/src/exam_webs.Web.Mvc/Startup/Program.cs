@@ -7,16 +7,16 @@ namespace exam_webs.Web.Startup;
 
 public class Program
 {
-    public static void Main(string[] args)
-    {
-        CreateHostBuilder(args).Build().Run();
-    }
+   public static void Main(string[] args)
+   {
+      CreateHostBuilder(args).Build().Run();
+   }
 
-    internal static IHostBuilder CreateHostBuilder(string[] args) =>
-        Host.CreateDefaultBuilder(args)
-            .ConfigureWebHostDefaults(webBuilder =>
-            {
-                webBuilder.UseStartup<Startup>();
-            })
-            .UseCastleWindsor(IocManager.Instance.IocContainer);
+   internal static IHostBuilder CreateHostBuilder(string[] args) =>
+       Host.CreateDefaultBuilder(args)
+           .ConfigureWebHostDefaults(webBuilder =>
+           {
+              webBuilder.UseStartup<Startup>();
+           })
+           .UseCastleWindsor(IocManager.Instance.IocContainer);
 }

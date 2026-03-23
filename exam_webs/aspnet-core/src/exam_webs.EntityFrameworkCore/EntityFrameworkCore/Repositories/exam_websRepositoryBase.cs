@@ -10,29 +10,27 @@ namespace exam_webs.EntityFrameworkCore.Repositories;
 /// </summary>
 /// <typeparam name="TEntity">Entity type</typeparam>
 /// <typeparam name="TPrimaryKey">Primary key type of the entity</typeparam>
-public abstract class exam_websRepositoryBase<TEntity, TPrimaryKey> : EfCoreRepositoryBase<exam_websDbContext, TEntity, TPrimaryKey>
+public abstract class Exam_websRepositoryBase<TEntity, TPrimaryKey>(
+   IDbContextProvider<Exam_websDbContext> dbContextProvider
+) : EfCoreRepositoryBase<Exam_websDbContext, TEntity, TPrimaryKey>(dbContextProvider)
     where TEntity : class, IEntity<TPrimaryKey>
 {
-    protected exam_websRepositoryBase(IDbContextProvider<exam_websDbContext> dbContextProvider)
-        : base(dbContextProvider)
-    {
-    }
 
-    // Add your common methods for all repositories
+   // Add your common methods for all repositories
 }
 
 /// <summary>
 /// Base class for custom repositories of the application.
-/// This is a shortcut of <see cref="exam_websRepositoryBase{TEntity,TPrimaryKey}"/> for <see cref="int"/> primary key.
+/// This is a shortcut of <see cref="Exam_websRepositoryBase{TEntity,TPrimaryKey}"/> for <see cref="int"/> primary key.
 /// </summary>
 /// <typeparam name="TEntity">Entity type</typeparam>
-public abstract class exam_websRepositoryBase<TEntity> : exam_websRepositoryBase<TEntity, int>, IRepository<TEntity>
+public abstract class exam_websRepositoryBase<TEntity> : Exam_websRepositoryBase<TEntity, int>, IRepository<TEntity>
     where TEntity : class, IEntity<int>
 {
-    protected exam_websRepositoryBase(IDbContextProvider<exam_websDbContext> dbContextProvider)
-        : base(dbContextProvider)
-    {
-    }
+   protected exam_websRepositoryBase(IDbContextProvider<Exam_websDbContext> dbContextProvider)
+       : base(dbContextProvider)
+   {
+   }
 
-    // Do not add any method here, add to the class above (since this inherits it)!!!
+   // Do not add any method here, add to the class above (since this inherits it)!!!
 }

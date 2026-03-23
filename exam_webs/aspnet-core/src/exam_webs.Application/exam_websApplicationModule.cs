@@ -10,20 +10,20 @@ namespace exam_webs;
     typeof(AbpAutoMapperModule))]
 public class exam_websApplicationModule : AbpModule
 {
-    public override void PreInitialize()
-    {
-        Configuration.Authorization.Providers.Add<exam_websAuthorizationProvider>();
-    }
+   public override void PreInitialize()
+   {
+      Configuration.Authorization.Providers.Add<Exam_websAuthorizationProvider>();
+   }
 
-    public override void Initialize()
-    {
-        var thisAssembly = typeof(exam_websApplicationModule).GetAssembly();
+   public override void Initialize()
+   {
+      var thisAssembly = typeof(exam_websApplicationModule).GetAssembly();
 
-        IocManager.RegisterAssemblyByConvention(thisAssembly);
+      IocManager.RegisterAssemblyByConvention(thisAssembly);
 
-        Configuration.Modules.AbpAutoMapper().Configurators.Add(
-            // Scan the assembly for classes which inherit from AutoMapper.Profile
-            cfg => cfg.AddMaps(thisAssembly)
-        );
-    }
+      Configuration.Modules.AbpAutoMapper().Configurators.Add(
+          // Scan the assembly for classes which inherit from AutoMapper.Profile
+          cfg => cfg.AddMaps(thisAssembly)
+      );
+   }
 }

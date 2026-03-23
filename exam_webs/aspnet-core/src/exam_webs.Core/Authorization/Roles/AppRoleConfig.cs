@@ -5,24 +5,24 @@ namespace exam_webs.Authorization.Roles;
 
 public static class AppRoleConfig
 {
-    public static void Configure(IRoleManagementConfig roleManagementConfig)
-    {
-        // Static host roles
+   public static void Configure(IRoleManagementConfig roleManagementConfig)
+   {
+      // Static host roles
 
-        roleManagementConfig.StaticRoles.Add(
-            new StaticRoleDefinition(
-                StaticRoleNames.Host.Admin,
-                MultiTenancySides.Host
-            )
-        );
+      roleManagementConfig.StaticRoles.Add(
+          new StaticRoleDefinition(
+              StaticRoleNames.Host.Admin,
+              MultiTenancySides.Host
+          )
+      );
 
-        // Static tenant roles
+      // Static tenant roles
 
-        roleManagementConfig.StaticRoles.Add(
-            new StaticRoleDefinition(
-                StaticRoleNames.Tenants.Admin,
-                MultiTenancySides.Tenant
-            )
-        );
-    }
+      roleManagementConfig.StaticRoles.Add(
+          new StaticRoleDefinition(
+              StaticRoleNames.Tenants.Admin,
+              MultiTenancySides.Tenant
+          )
+      );
+   }
 }

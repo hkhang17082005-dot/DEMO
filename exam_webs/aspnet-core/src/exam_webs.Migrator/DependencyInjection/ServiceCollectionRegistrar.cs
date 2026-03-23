@@ -7,12 +7,12 @@ namespace exam_webs.Migrator.DependencyInjection;
 
 public static class ServiceCollectionRegistrar
 {
-    public static void Register(IIocManager iocManager)
-    {
-        var services = new ServiceCollection();
+   public static void Register(IIocManager iocManager)
+   {
+      var services = new ServiceCollection();
 
-        IdentityRegistrar.Register(services);
+      IdentityRegistrar.Register(services);
 
-        WindsorRegistrationHelper.CreateServiceProvider(iocManager.IocContainer, services);
-    }
+      WindsorRegistrationHelper.CreateServiceProvider(iocManager.IocContainer, services);
+   }
 }

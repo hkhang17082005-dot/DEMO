@@ -1,30 +1,31 @@
-﻿using Abp.Modules;
+﻿using Abp.AutoMapper;
+using Abp.Modules;
 using Abp.Reflection.Extensions;
 using exam_webs.Configuration;
+using exam_webs.Web.Controllers.apis.Exam;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 
 namespace exam_webs.Web.Startup;
 
 [DependsOn(typeof(exam_websWebCoreModule))]
-public class exam_websWebMvcModule : AbpModule
+public class Exam_websWebMvcModule(IWebHostEnvironment env) : AbpModule
 {
-    private readonly IWebHostEnvironment _env;
-    private readonly IConfigurationRoot _appConfiguration;
+   private readonly IWebHostEnvironment _env = env;
+   private readonly IConfigurationRoot _appConfiguration = env.GetAppConfiguration();
 
-    public exam_websWebMvcModule(IWebHostEnvironment env)
-    {
-        _env = env;
-        _appConfiguration = env.GetAppConfiguration();
-    }
+   public override void PreInitialize()
+   {
+      Configuration.Navigation.Providers.Add<Exam_websNavigationProvider>();
 
-    public override void PreInitialize()
-    {
-        Configuration.Navigation.Providers.Add<exam_websNavigationProvider>();
-    }
+      Configuration.Modules.AbpAutoMapper().Configurators.Add(config =>
+      {
+         config.CreateMap<Exams.Exam, ExamDTO>();
+      });
+   }
 
-    public override void Initialize()
-    {
-        IocManager.RegisterAssemblyByConvention(typeof(exam_websWebMvcModule).GetAssembly());
-    }
+   public override void Initialize()
+   {
+      IocManager.RegisterAssemblyByConvention(typeof(Exam_websWebMvcModule).GetAssembly());
+   }
 }

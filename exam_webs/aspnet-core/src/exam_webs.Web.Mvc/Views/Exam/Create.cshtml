@@ -1,0 +1,55 @@
+@{
+   ViewBag.CurrentPageName = "Exams";
+}
+
+<section class="content-header">
+   <div class="container-fluid">
+      <h1>Tạo bài thi mới từ File</h1>
+   </div>
+</section>
+
+<section class="content">
+   <div class="container-fluid">
+      <div class="card card-primary">
+         <div class="card-header">
+            <h3 class="card-title">Nhập thông tin đề thi (.docx)</h3>
+         </div>
+         <!-- Form sử dụng ID để xử lý bằng JS -->
+         <form id="uploadExamForm" enctype="multipart/form-data">
+            <div class="card-body">
+               <div class="form-group">
+                  <label for="examName">Tên bài thi</label>
+                  <input type="text" name="examName" class="form-control" id="examName" placeholder="Nhập tên bài thi"
+                         required>
+               </div>
+               <div class="form-group">
+                  <label for="file">Chọn file Word (.docx)</label>
+                  <div class="input-group">
+                     <div class="custom-file">
+                        <input type="file" name="file" class="custom-file-input" id="file" accept=".docx" required>
+                        <label class="custom-file-label" for="file">Bấm để chọn file...</label>
+                     </div>
+                  </div>
+                  <small class="text-muted">Hệ thống sẽ tự động phân tích câu hỏi từ file Word của bạn.</small>
+               </div>
+
+               <!-- Thanh tiến trình -->
+               <div class="progress progress-sm active d-none" id="uploadProgress">
+                  <div class="progress-bar bg-success progress-bar-striped" role="progressbar" style="width: 0%"></div>
+               </div>
+            </div>
+
+            <div class="card-footer">
+               <button type="submit" class="btn btn-primary" id="btnUpload">
+                  <i class="fas fa-upload mr-1"></i> Bắt đầu Upload & Tạo đề
+               </button>
+               <a href="/Exam" class="btn btn-default">Quay lại</a>
+            </div>
+         </form>
+      </div>
+   </div>
+</section>
+
+@section scripts {
+   <script src="~/js/exam.js"></script>
+}

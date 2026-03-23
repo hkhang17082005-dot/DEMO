@@ -1,11 +1,6 @@
 ﻿namespace exam_webs.Web.Models.Common.Modals;
 
-public class ModalHeaderViewModel
+public class ModalHeaderViewModel(string title)
 {
-    public string Title { get; set; }
-
-    public ModalHeaderViewModel(string title)
-    {
-        Title = title;
-    }
+   public string Title { get; set; } = title;
 }

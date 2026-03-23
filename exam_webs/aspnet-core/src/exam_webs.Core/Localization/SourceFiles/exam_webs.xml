@@ -83,6 +83,10 @@
     <text name="Permissions">Permissions</text>
     <text name="RoleDescription">Role description</text>
     <text name="Refresh">Refresh</text>
+    <text name="Exams" value="Exam Management" />
+    <text name="Students" value="Student" />
+    <text name="ManageExams" value="Quản lý bài thi" />
+   <text name="TakeExams" value="Danh sách bài thi" />
     <text name="Create">Create</text>
     <text name="UserDetails">User details</text>
     <text name="UserRoles">User roles</text>

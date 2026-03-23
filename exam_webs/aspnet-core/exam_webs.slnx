@@ -1,0 +1,16 @@
+<Solution xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+ xsi:noNamespaceSchemaLocation="exam_webs.xsd">
+   <Folder Name="/src/">
+      <Project Path="src/exam_webs.Application/exam_webs.Application.csproj" />
+      <Project Path="src/exam_webs.Core/exam_webs.Core.csproj" />
+      <Project Path="src/exam_webs.EntityFrameworkCore/exam_webs.EntityFrameworkCore.csproj" />
+      <Project Path="src/exam_webs.Migrator/exam_webs.Migrator.csproj" />
+      <Project Path="src/exam_webs.Web.Core/exam_webs.Web.Core.csproj" />
+      <Project Path="src/exam_webs.Web.Host/exam_webs.Web.Host.csproj" />
+      <Project Path="src/exam_webs.Web.Mvc/exam_webs.Web.Mvc.csproj" />
+   </Folder>
+   <Folder Name="/test/">
+      <Project Path="test/exam_webs.Tests/exam_webs.Tests.csproj" />
+      <Project Path="test/exam_webs.Web.Tests/exam_webs.Web.Tests.csproj" />
+   </Folder>
+</Solution>

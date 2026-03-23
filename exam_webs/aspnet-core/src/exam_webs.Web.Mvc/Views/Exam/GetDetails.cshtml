@@ -1,0 +1,199 @@
+@using exam_webs.Web.Controllers.apis.Exam
+@model ExamDTO
+@{
+   ViewBag.CurrentPageName = "Exams";
+}
+
+<style>
+   .detail-card {
+      border-radius: 15px;
+      border: none;
+   }
+
+   .info-box-custom {
+      background: #fff;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      height: 100%;
+   }
+
+   .part-badge {
+      width: 40px;
+      height: 40px;
+      line-height: 40px;
+      text-align: center;
+      border-radius: 50%;
+      background: #eef2f7;
+      color: #4e73df;
+      font-weight: bold;
+      display: inline-block;
+   }
+
+   .question-item {
+      border-left: 4px solid #4e73df;
+      background: #f8f9fc;
+      margin-bottom: 10px;
+      padding: 15px;
+      border-radius: 0 10px 10px 0;
+   }
+
+   .sticky-info {
+      position: sticky;
+      top: 20px;
+   }
+</style>
+
+<section class="content-header">
+   <div class="container-fluid">
+      <div class="row mb-3">
+         <div class="col-sm-6">
+            <h1 class="font-weight-bold text-primary"><i class="fas fa-info-circle mr-2"></i>Chi tiết bài thi</h1>
+         </div>
+         <div class="col-sm-6 text-right">
+            <a href="/Exam" class="btn btn-outline-secondary shadow-sm mr-2">
+               <i class="fas fa-arrow-left"></i> Quay lại
+            </a>
+            <a href="/Edit/@Model.Id" class="btn btn-warning shadow-sm">
+               <i class="fas fa-edit"></i> Chỉnh sửa đề
+            </a>
+         </div>
+      </div>
+   </div>
+</section>
+
+<section class="content">
+   <div class="container-fluid">
+      <div class="row">
+         <!-- Cột trái: Thông tin tổng quan -->
+         <div class="col-md-4">
+            <div class="info-box-custom sticky-info">
+               <h5 class="font-weight-bold border-bottom pb-2 mb-3">Thông tin chung</h5>
+               <div class="mb-3">
+                  <label class="text-muted mb-0 small">Tên bài thi</label>
+                  <p class="font-weight-bold h5 text-dark">@Model.Name</p>
+               </div>
+
+               <div class="row mb-3">
+                  <div class="col-6">
+                     <label class="text-muted mb-0 small">Thời gian</label>
+                     <p class="font-weight-bold text-primary"><i class="fas fa-clock mr-1"></i> @Model.DurationMinutes
+                        phút</p>
+                     </div>
+                     <div class="col-6">
+                        <label class="text-muted mb-0 small">Trạng thái</label>
+                        <p>
+                           @if (Model.IsActive)
+                           {
+                              <span class="badge badge-success px-3">Đang mở</span>
+                           }
+                           else
+                           {
+                              <span class="badge badge-secondary px-3">Đã đóng</span>
+                           }
+                        </p>
+                     </div>
+                  </div>
+
+                  <div class="mb-3">
+                     <label class="text-muted mb-0 small">Mô tả</label>
+                     <p class="text-justify">@(string.IsNullOrEmpty(Model.Description) ? "Không có mô tả" :
+                                                                                                                                             Model.Description)</p>
+                     </div>
+
+                     <div class="bg-light p-3 rounded">
+                        <h6 class="font-weight-bold mb-2 small text-uppercase">Thống kê nhanh</h6>
+                        <div class="d-flex justify-content-between">
+                           <span>Tổng số câu hỏi:</span>
+                           <span class="badge badge-primary badge-pill">@Model.Questions?.Count</span>
+                        </div>
+                     </div>
+                  </div>
+               </div>
+
+               <!-- Cột phải: Danh sách câu hỏi -->
+               <div class="col-md-8">
+                  <div class="card detail-card shadow-sm">
+                     <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                        <h5 class="card-title font-weight-bold mb-0 text-primary">Nội dung đề thi chi tiết</h5>
+                        <span class="badge badge-pill badge-primary">Tổng cộng: @(Model.Questions?.Count ?? 0) câu</span>
+                     </div>
+                     <div class="card-body">
+                        @if (Model.Questions == null || !Model.Questions.Any())
+                        {
+                           <div class="text-center py-5">
+                              <i class="fas fa-layer-group fa-3x text-light mb-3"></i>
+                              <p class="text-muted">Đề thi này chưa có câu hỏi nào.</p>
+                              <a href="/Exam/Import/@Model.Id" class="btn btn-sm btn-primary">Import câu hỏi ngay</a>
+                           </div>
+                        }
+                        else
+                        {
+                           @* Nhóm các câu hỏi có chung đoạn văn lại với nhau *@
+    var questionGroups = Model.Questions
+        .Select((q, index) => new { q, index })
+        .GroupBy(x => x.q.ReadingText)
+        .ToList();
+
+    @foreach (var group in questionGroups)
+    {
+        var hasReading = !string.IsNullOrEmpty(group.Key);
+
+        <div class="card mb-5 border-0 shadow-sm overflow-hidden" style="border-radius: 12px;">
+            @if (hasReading)
+            {
+                @* KHỐI HIỂN THỊ ĐOẠN VĂN (PASSAGE) *@
+                <div class="card-header" style="background-color: #f0f7ff; border-bottom: 2px solid #d1e3ff;">
+                    <h6 class="text-primary font-weight-bold mb-0">
+                        <i class="fas fa-book-open mr-2"></i> Reading Passage
+                    </h6>
+                </div>
+                <div class="card-body bg-white p-4 text-justify shadow-inner"
+                     style="font-family: 'Georgia', serif; line-height: 1.6; border-left: 5px solid #4e73df;">
+                    @Html.Raw(group.Key.Replace("\n", "<br/>"))
+                </div>
+            }
+
+            @* KHỐI HIỂN THỊ CÁC CÂU HỎI *@
+            <div class="card-footer bg-light p-3">
+                @foreach (var item in group)
+                {
+                    var q = item.q;
+                    <div class="question-item bg-white mb-3 shadow-sm border-left-primary"
+                         style="border-left: 4px solid #4e73df; border-radius: 4px 10px 10px 4px; padding: 15px;">
+
+                        <div class="d-flex justify-content-between">
+                            <span class="font-weight-bold text-dark h6">@q.TitleQuestion</span>
+                            @if (q.Shuffle) {
+                                <span class="badge badge-light text-muted"><i class="fas fa-random mr-1"></i> Xáo trộn</span>
+                            }
+                        </div>
+
+                        @if (q.Options != null && q.Options.Any())
+                        {
+                            <div class="row mt-2 no-gutters">
+                                @foreach (var opt in q.Options)
+                                {
+                                    <div class="col-md-6 py-1 @(opt.IsCorrect ? "text-success font-weight-bold" : "text-muted")">
+                                        <i class="@(opt.IsCorrect ? "fas fa-check-circle" : "far fa-circle") mr-2"></i>
+                                        @opt.OptionText
+                                    </div>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <small class="text-danger font-italic">Chưa có đáp án.</small>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    }
+                        }
+                     </div>
+                  </div>
+               </div>
+            </div>
+         </div>
+      </section>

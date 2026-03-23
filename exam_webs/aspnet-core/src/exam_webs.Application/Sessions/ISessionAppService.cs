@@ -6,5 +6,5 @@ namespace exam_webs.Sessions;
 
 public interface ISessionAppService : IApplicationService
 {
-    Task<GetCurrentLoginInformationsOutput> GetCurrentLoginInformations();
+   Task<GetCurrentLoginInformationsOutput> GetCurrentLoginInformations();
 }

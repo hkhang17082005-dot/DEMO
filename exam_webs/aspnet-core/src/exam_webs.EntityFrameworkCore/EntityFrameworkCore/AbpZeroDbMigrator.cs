@@ -5,16 +5,12 @@ using Abp.Zero.EntityFrameworkCore;
 
 namespace exam_webs.EntityFrameworkCore;
 
-public class AbpZeroDbMigrator : AbpZeroDbMigrator<exam_websDbContext>
+public class AbpZeroDbMigrator(
+    IUnitOfWorkManager unitOfWorkManager,
+    IDbPerTenantConnectionStringResolver connectionStringResolver,
+    IDbContextResolver dbContextResolver) : AbpZeroDbMigrator<Exam_websDbContext>(
+        unitOfWorkManager,
+        connectionStringResolver,
+        dbContextResolver)
 {
-    public AbpZeroDbMigrator(
-        IUnitOfWorkManager unitOfWorkManager,
-        IDbPerTenantConnectionStringResolver connectionStringResolver,
-        IDbContextResolver dbContextResolver)
-        : base(
-            unitOfWorkManager,
-            connectionStringResolver,
-            dbContextResolver)
-    {
-    }
 }

@@ -10,31 +10,26 @@ using System.Threading.Tasks;
 namespace exam_webs.Web.Controllers;
 
 [AbpMvcAuthorize(PermissionNames.Pages_Roles)]
-public class RolesController : exam_websControllerBase
+public class RolesController(IRoleAppService roleAppService) : Exam_websControllerBase
 {
-    private readonly IRoleAppService _roleAppService;
+   private readonly IRoleAppService _roleAppService = roleAppService;
 
-    public RolesController(IRoleAppService roleAppService)
-    {
-        _roleAppService = roleAppService;
-    }
+   public async Task<IActionResult> Index()
+   {
+      var permissions = (await _roleAppService.GetAllPermissions()).Items;
+      var model = new RoleListViewModel
+      {
+         Permissions = permissions
+      };
 
-    public async Task<IActionResult> Index()
-    {
-        var permissions = (await _roleAppService.GetAllPermissions()).Items;
-        var model = new RoleListViewModel
-        {
-            Permissions = permissions
-        };
+      return View(model);
+   }
 
-        return View(model);
-    }
+   public async Task<ActionResult> EditModal(int roleId)
+   {
+      var output = await _roleAppService.GetRoleForEdit(new EntityDto(roleId));
+      var model = ObjectMapper.Map<EditRoleModalViewModel>(output);
 
-    public async Task<ActionResult> EditModal(int roleId)
-    {
-        var output = await _roleAppService.GetRoleForEdit(new EntityDto(roleId));
-        var model = ObjectMapper.Map<EditRoleModalViewModel>(output);
-
-        return PartialView("_EditModal", model);
-    }
+      return PartialView("_EditModal", model);
+   }
 }

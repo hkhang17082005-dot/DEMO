@@ -9,20 +9,20 @@ using System.Threading.Tasks;
 namespace exam_webs.Web.Controllers;
 
 [AbpMvcAuthorize(PermissionNames.Pages_Tenants)]
-public class TenantsController : exam_websControllerBase
+public class TenantsController : Exam_websControllerBase
 {
-    private readonly ITenantAppService _tenantAppService;
+   private readonly ITenantAppService _tenantAppService;
 
-    public TenantsController(ITenantAppService tenantAppService)
-    {
-        _tenantAppService = tenantAppService;
-    }
+   public TenantsController(ITenantAppService tenantAppService)
+   {
+      _tenantAppService = tenantAppService;
+   }
 
-    public ActionResult Index() => View();
+   public ActionResult Index() => View();
 
-    public async Task<ActionResult> EditModal(int tenantId)
-    {
-        var tenantDto = await _tenantAppService.GetAsync(new EntityDto(tenantId));
-        return PartialView("_EditModal", tenantDto);
-    }
+   public async Task<ActionResult> EditModal(int tenantId)
+   {
+      var tenantDto = await _tenantAppService.GetAsync(new EntityDto(tenantId));
+      return PartialView("_EditModal", tenantDto);
+   }
 }

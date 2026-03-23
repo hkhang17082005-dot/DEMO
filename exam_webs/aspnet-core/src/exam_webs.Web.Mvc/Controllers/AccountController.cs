@@ -32,175 +32,160 @@ using System.Threading.Tasks;
 
 namespace exam_webs.Web.Controllers;
 
-public class AccountController : exam_websControllerBase
+public class AccountController(
+    UserManager userManager,
+    IMultiTenancyConfig multiTenancyConfig,
+    TenantManager tenantManager,
+    IUnitOfWorkManager unitOfWorkManager,
+    AbpLoginResultTypeHelper abpLoginResultTypeHelper,
+    LogInManager logInManager,
+    SignInManager signInManager,
+    UserRegistrationManager userRegistrationManager,
+    ISessionAppService sessionAppService,
+    ITenantCache tenantCache,
+    INotificationPublisher notificationPublisher) : Exam_websControllerBase
 {
-    private readonly UserManager _userManager;
-    private readonly TenantManager _tenantManager;
-    private readonly IMultiTenancyConfig _multiTenancyConfig;
-    private readonly IUnitOfWorkManager _unitOfWorkManager;
-    private readonly AbpLoginResultTypeHelper _abpLoginResultTypeHelper;
-    private readonly LogInManager _logInManager;
-    private readonly SignInManager _signInManager;
-    private readonly UserRegistrationManager _userRegistrationManager;
-    private readonly ISessionAppService _sessionAppService;
-    private readonly ITenantCache _tenantCache;
-    private readonly INotificationPublisher _notificationPublisher;
+   private readonly UserManager _userManager = userManager;
+   private readonly TenantManager _tenantManager = tenantManager;
+   private readonly IMultiTenancyConfig _multiTenancyConfig = multiTenancyConfig;
+   private readonly IUnitOfWorkManager _unitOfWorkManager = unitOfWorkManager;
+   private readonly AbpLoginResultTypeHelper _abpLoginResultTypeHelper = abpLoginResultTypeHelper;
+   private readonly LogInManager _logInManager = logInManager;
+   private readonly SignInManager _signInManager = signInManager;
+   private readonly UserRegistrationManager _userRegistrationManager = userRegistrationManager;
+   private readonly ISessionAppService _sessionAppService = sessionAppService;
+   private readonly ITenantCache _tenantCache = tenantCache;
+   private readonly INotificationPublisher _notificationPublisher = notificationPublisher;
 
-    public AccountController(
-        UserManager userManager,
-        IMultiTenancyConfig multiTenancyConfig,
-        TenantManager tenantManager,
-        IUnitOfWorkManager unitOfWorkManager,
-        AbpLoginResultTypeHelper abpLoginResultTypeHelper,
-        LogInManager logInManager,
-        SignInManager signInManager,
-        UserRegistrationManager userRegistrationManager,
-        ISessionAppService sessionAppService,
-        ITenantCache tenantCache,
-        INotificationPublisher notificationPublisher)
-    {
-        _userManager = userManager;
-        _multiTenancyConfig = multiTenancyConfig;
-        _tenantManager = tenantManager;
-        _unitOfWorkManager = unitOfWorkManager;
-        _abpLoginResultTypeHelper = abpLoginResultTypeHelper;
-        _logInManager = logInManager;
-        _signInManager = signInManager;
-        _userRegistrationManager = userRegistrationManager;
-        _sessionAppService = sessionAppService;
-        _tenantCache = tenantCache;
-        _notificationPublisher = notificationPublisher;
-    }
+   #region Login / Logout
 
-    #region Login / Logout
+   public ActionResult Login(string userNameOrEmailAddress = "", string returnUrl = "", string successMessage = "")
+   {
+      if (string.IsNullOrWhiteSpace(returnUrl))
+      {
+         returnUrl = GetAppHomeUrl();
+      }
 
-    public ActionResult Login(string userNameOrEmailAddress = "", string returnUrl = "", string successMessage = "")
-    {
-        if (string.IsNullOrWhiteSpace(returnUrl))
-        {
-            returnUrl = GetAppHomeUrl();
-        }
+      return View(new LoginFormViewModel
+      {
+         ReturnUrl = returnUrl,
+         IsMultiTenancyEnabled = _multiTenancyConfig.IsEnabled,
+         IsSelfRegistrationAllowed = IsSelfRegistrationEnabled(),
+         MultiTenancySide = AbpSession.MultiTenancySide
+      });
+   }
 
-        return View(new LoginFormViewModel
-        {
-            ReturnUrl = returnUrl,
-            IsMultiTenancyEnabled = _multiTenancyConfig.IsEnabled,
-            IsSelfRegistrationAllowed = IsSelfRegistrationEnabled(),
-            MultiTenancySide = AbpSession.MultiTenancySide
-        });
-    }
+   [HttpPost]
+   [UnitOfWork]
+   public virtual async Task<JsonResult> Login(LoginViewModel loginModel, string returnUrl = "", string returnUrlHash = "")
+   {
+      returnUrl = NormalizeReturnUrl(returnUrl);
+      if (!string.IsNullOrWhiteSpace(returnUrlHash))
+      {
+         returnUrl = returnUrl + returnUrlHash;
+      }
 
-    [HttpPost]
-    [UnitOfWork]
-    public virtual async Task<JsonResult> Login(LoginViewModel loginModel, string returnUrl = "", string returnUrlHash = "")
-    {
-        returnUrl = NormalizeReturnUrl(returnUrl);
-        if (!string.IsNullOrWhiteSpace(returnUrlHash))
-        {
-            returnUrl = returnUrl + returnUrlHash;
-        }
+      var loginResult = await GetLoginResultAsync(loginModel.UsernameOrEmailAddress, loginModel.Password, GetTenancyNameOrNull());
 
-        var loginResult = await GetLoginResultAsync(loginModel.UsernameOrEmailAddress, loginModel.Password, GetTenancyNameOrNull());
+      await _signInManager.SignInAsync(loginResult.Identity, loginModel.RememberMe);
+      await UnitOfWorkManager.Current.SaveChangesAsync();
 
-        await _signInManager.SignInAsync(loginResult.Identity, loginModel.RememberMe);
-        await UnitOfWorkManager.Current.SaveChangesAsync();
+      return Json(new AjaxResponse { TargetUrl = returnUrl });
+   }
 
-        return Json(new AjaxResponse { TargetUrl = returnUrl });
-    }
+   public async Task<ActionResult> Logout()
+   {
+      await _signInManager.SignOutAsync();
+      return RedirectToAction("Login");
+   }
 
-    public async Task<ActionResult> Logout()
-    {
-        await _signInManager.SignOutAsync();
-        return RedirectToAction("Login");
-    }
+   private async Task<AbpLoginResult<Tenant, User>> GetLoginResultAsync(string usernameOrEmailAddress, string password, string tenancyName)
+   {
+      var loginResult = await _logInManager.LoginAsync(usernameOrEmailAddress, password, tenancyName);
 
-    private async Task<AbpLoginResult<Tenant, User>> GetLoginResultAsync(string usernameOrEmailAddress, string password, string tenancyName)
-    {
-        var loginResult = await _logInManager.LoginAsync(usernameOrEmailAddress, password, tenancyName);
+      switch (loginResult.Result)
+      {
+         case AbpLoginResultType.Success:
+            return loginResult;
+         default:
+            throw _abpLoginResultTypeHelper.CreateExceptionForFailedLoginAttempt(loginResult.Result, usernameOrEmailAddress, tenancyName);
+      }
+   }
 
-        switch (loginResult.Result)
-        {
-            case AbpLoginResultType.Success:
-                return loginResult;
-            default:
-                throw _abpLoginResultTypeHelper.CreateExceptionForFailedLoginAttempt(loginResult.Result, usernameOrEmailAddress, tenancyName);
-        }
-    }
+   #endregion
 
-    #endregion
+   #region Register
 
-    #region Register
+   public ActionResult Register()
+   {
+      return RegisterView(new RegisterViewModel());
+   }
 
-    public ActionResult Register()
-    {
-        return RegisterView(new RegisterViewModel());
-    }
+   private ActionResult RegisterView(RegisterViewModel model)
+   {
+      ViewBag.IsMultiTenancyEnabled = _multiTenancyConfig.IsEnabled;
 
-    private ActionResult RegisterView(RegisterViewModel model)
-    {
-        ViewBag.IsMultiTenancyEnabled = _multiTenancyConfig.IsEnabled;
+      return View("Register", model);
+   }
 
-        return View("Register", model);
-    }
+   private bool IsSelfRegistrationEnabled()
+   {
+      if (!AbpSession.TenantId.HasValue)
+      {
+         return false; // No registration enabled for host users!
+      }
 
-    private bool IsSelfRegistrationEnabled()
-    {
-        if (!AbpSession.TenantId.HasValue)
-        {
-            return false; // No registration enabled for host users!
-        }
+      return true;
+   }
 
-        return true;
-    }
-
-    [HttpPost]
-    [UnitOfWork]
-    public async Task<ActionResult> Register(RegisterViewModel model)
-    {
-        try
-        {
-            ExternalLoginInfo externalLoginInfo = null;
-            if (model.IsExternalLogin)
+   [HttpPost]
+   [UnitOfWork]
+   public async Task<ActionResult> Register(RegisterViewModel model)
+   {
+      try
+      {
+         ExternalLoginInfo externalLoginInfo = null;
+         if (model.IsExternalLogin)
+         {
+            externalLoginInfo = await _signInManager.GetExternalLoginInfoAsync();
+            if (externalLoginInfo == null)
             {
-                externalLoginInfo = await _signInManager.GetExternalLoginInfoAsync();
-                if (externalLoginInfo == null)
-                {
-                    throw new Exception("Can not external login!");
-                }
-
-                model.UserName = model.EmailAddress;
-                model.Password = Authorization.Users.User.CreateRandomPassword();
-            }
-            else
-            {
-                if (model.UserName.IsNullOrEmpty() || model.Password.IsNullOrEmpty())
-                {
-                    throw new UserFriendlyException(L("FormIsNotValidMessage"));
-                }
+               throw new Exception("Can not external login!");
             }
 
-            var user = await _userRegistrationManager.RegisterAsync(
-                model.Name,
-                model.Surname,
-                model.EmailAddress,
-                model.UserName,
-                model.Password,
-                true // Assumed email address is always confirmed. Change this if you want to implement email confirmation.
-            );
-
-            // Getting tenant-specific settings
-            var isEmailConfirmationRequiredForLogin = await SettingManager.GetSettingValueAsync<bool>(AbpZeroSettingNames.UserManagement.IsEmailConfirmationRequiredForLogin);
-
-            if (model.IsExternalLogin)
+            model.UserName = model.EmailAddress;
+            model.Password = Authorization.Users.User.CreateRandomPassword();
+         }
+         else
+         {
+            if (model.UserName.IsNullOrEmpty() || model.Password.IsNullOrEmpty())
             {
-                Debug.Assert(externalLoginInfo != null);
+               throw new UserFriendlyException(L("FormIsNotValidMessage"));
+            }
+         }
 
-                if (string.Equals(externalLoginInfo.Principal.FindFirstValue(ClaimTypes.Email), model.EmailAddress, StringComparison.OrdinalIgnoreCase))
-                {
-                    user.IsEmailConfirmed = true;
-                }
+         var user = await _userRegistrationManager.RegisterAsync(
+             model.Name,
+             model.Surname,
+             model.EmailAddress,
+             model.UserName,
+             model.Password,
+             true // Assumed email address is always confirmed. Change this if you want to implement email confirmation.
+         );
 
-                user.Logins = new List<UserLogin>
+         // Getting tenant-specific settings
+         var isEmailConfirmationRequiredForLogin = await SettingManager.GetSettingValueAsync<bool>(AbpZeroSettingNames.UserManagement.IsEmailConfirmationRequiredForLogin);
+
+         if (model.IsExternalLogin)
+         {
+            Debug.Assert(externalLoginInfo != null);
+
+            if (string.Equals(externalLoginInfo.Principal.FindFirstValue(ClaimTypes.Email), model.EmailAddress, StringComparison.OrdinalIgnoreCase))
+            {
+               user.IsEmailConfirmed = true;
+            }
+
+            user.Logins = new List<UserLogin>
                 {
                     new UserLogin
                     {
@@ -209,262 +194,262 @@ public class AccountController : exam_websControllerBase
                         TenantId = user.TenantId
                     }
                 };
+         }
+
+         await _unitOfWorkManager.Current.SaveChangesAsync();
+
+         Debug.Assert(user.TenantId != null);
+
+         var tenant = await _tenantManager.GetByIdAsync(user.TenantId.Value);
+
+         // Directly login if possible
+         if (user.IsActive && (user.IsEmailConfirmed || !isEmailConfirmationRequiredForLogin))
+         {
+            AbpLoginResult<Tenant, User> loginResult;
+            if (externalLoginInfo != null)
+            {
+               loginResult = await _logInManager.LoginAsync(externalLoginInfo, tenant.TenancyName);
+            }
+            else
+            {
+               loginResult = await GetLoginResultAsync(user.UserName, model.Password, tenant.TenancyName);
             }
 
-            await _unitOfWorkManager.Current.SaveChangesAsync();
-
-            Debug.Assert(user.TenantId != null);
-
-            var tenant = await _tenantManager.GetByIdAsync(user.TenantId.Value);
-
-            // Directly login if possible
-            if (user.IsActive && (user.IsEmailConfirmed || !isEmailConfirmationRequiredForLogin))
+            if (loginResult.Result == AbpLoginResultType.Success)
             {
-                AbpLoginResult<Tenant, User> loginResult;
-                if (externalLoginInfo != null)
-                {
-                    loginResult = await _logInManager.LoginAsync(externalLoginInfo, tenant.TenancyName);
-                }
-                else
-                {
-                    loginResult = await GetLoginResultAsync(user.UserName, model.Password, tenant.TenancyName);
-                }
-
-                if (loginResult.Result == AbpLoginResultType.Success)
-                {
-                    await _signInManager.SignInAsync(loginResult.Identity, false);
-                    return Redirect(GetAppHomeUrl());
-                }
-
-                Logger.Warn("New registered user could not be login. This should not be normally. login result: " + loginResult.Result);
+               await _signInManager.SignInAsync(loginResult.Identity, false);
+               return Redirect(GetAppHomeUrl());
             }
 
-            return View("RegisterResult", new RegisterResultViewModel
-            {
-                TenancyName = tenant.TenancyName,
-                NameAndSurname = user.Name + " " + user.Surname,
-                UserName = user.UserName,
-                EmailAddress = user.EmailAddress,
-                IsEmailConfirmed = user.IsEmailConfirmed,
-                IsActive = user.IsActive,
-                IsEmailConfirmationRequiredForLogin = isEmailConfirmationRequiredForLogin
-            });
-        }
-        catch (UserFriendlyException ex)
-        {
-            ViewBag.ErrorMessage = ex.Message;
+            Logger.Warn("New registered user could not be login. This should not be normally. login result: " + loginResult.Result);
+         }
 
-            return View("Register", model);
-        }
-    }
+         return View("RegisterResult", new RegisterResultViewModel
+         {
+            TenancyName = tenant.TenancyName,
+            NameAndSurname = user.Name + " " + user.Surname,
+            UserName = user.UserName,
+            EmailAddress = user.EmailAddress,
+            IsEmailConfirmed = user.IsEmailConfirmed,
+            IsActive = user.IsActive,
+            IsEmailConfirmationRequiredForLogin = isEmailConfirmationRequiredForLogin
+         });
+      }
+      catch (UserFriendlyException ex)
+      {
+         ViewBag.ErrorMessage = ex.Message;
 
-    #endregion
+         return View("Register", model);
+      }
+   }
 
-    #region External Login
+   #endregion
 
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public ActionResult ExternalLogin(string provider, string returnUrl)
-    {
-        var redirectUrl = Url.Action(
-            "ExternalLoginCallback",
-            "Account",
-            new
-            {
-                ReturnUrl = returnUrl
-            });
+   #region External Login
 
-        return Challenge(
-            // TODO: ...?
-            // new Microsoft.AspNetCore.Http.Authentication.AuthenticationProperties
-            // {
-            //     Items = { { "LoginProvider", provider } },
-            //     RedirectUri = redirectUrl
-            // },
-            provider
-        );
-    }
+   [HttpPost]
+   [ValidateAntiForgeryToken]
+   public ActionResult ExternalLogin(string provider, string returnUrl)
+   {
+      var redirectUrl = Url.Action(
+          "ExternalLoginCallback",
+          "Account",
+          new
+          {
+             ReturnUrl = returnUrl
+          });
 
-    [UnitOfWork]
-    public virtual async Task<ActionResult> ExternalLoginCallback(string returnUrl, string remoteError = null)
-    {
-        returnUrl = NormalizeReturnUrl(returnUrl);
+      return Challenge(
+          // TODO: ...?
+          // new Microsoft.AspNetCore.Http.Authentication.AuthenticationProperties
+          // {
+          //     Items = { { "LoginProvider", provider } },
+          //     RedirectUri = redirectUrl
+          // },
+          provider
+      );
+   }
 
-        if (remoteError != null)
-        {
-            Logger.Error("Remote Error in ExternalLoginCallback: " + remoteError);
-            throw new UserFriendlyException(L("CouldNotCompleteLoginOperation"));
-        }
+   [UnitOfWork]
+   public virtual async Task<ActionResult> ExternalLoginCallback(string returnUrl, string remoteError = null)
+   {
+      returnUrl = NormalizeReturnUrl(returnUrl);
 
-        var externalLoginInfo = await _signInManager.GetExternalLoginInfoAsync();
-        if (externalLoginInfo == null)
-        {
-            Logger.Warn("Could not get information from external login.");
-            return RedirectToAction(nameof(Login));
-        }
+      if (remoteError != null)
+      {
+         Logger.Error("Remote Error in ExternalLoginCallback: " + remoteError);
+         throw new UserFriendlyException(L("CouldNotCompleteLoginOperation"));
+      }
 
-        await _signInManager.SignOutAsync();
+      var externalLoginInfo = await _signInManager.GetExternalLoginInfoAsync();
+      if (externalLoginInfo == null)
+      {
+         Logger.Warn("Could not get information from external login.");
+         return RedirectToAction(nameof(Login));
+      }
 
-        var tenancyName = GetTenancyNameOrNull();
+      await _signInManager.SignOutAsync();
 
-        var loginResult = await _logInManager.LoginAsync(externalLoginInfo, tenancyName);
+      var tenancyName = GetTenancyNameOrNull();
 
-        switch (loginResult.Result)
-        {
-            case AbpLoginResultType.Success:
-                await _signInManager.SignInAsync(loginResult.Identity, false);
-                return Redirect(returnUrl);
-            case AbpLoginResultType.UnknownExternalLogin:
-                return await RegisterForExternalLogin(externalLoginInfo);
-            default:
-                throw _abpLoginResultTypeHelper.CreateExceptionForFailedLoginAttempt(
-                    loginResult.Result,
-                    externalLoginInfo.Principal.FindFirstValue(ClaimTypes.Email) ?? externalLoginInfo.ProviderKey,
-                    tenancyName
-                );
-        }
-    }
+      var loginResult = await _logInManager.LoginAsync(externalLoginInfo, tenancyName);
 
-    private async Task<ActionResult> RegisterForExternalLogin(ExternalLoginInfo externalLoginInfo)
-    {
-        var email = externalLoginInfo.Principal.FindFirstValue(ClaimTypes.Email);
-        var nameinfo = ExternalLoginInfoHelper.GetNameAndSurnameFromClaims(externalLoginInfo.Principal.Claims.ToList());
+      switch (loginResult.Result)
+      {
+         case AbpLoginResultType.Success:
+            await _signInManager.SignInAsync(loginResult.Identity, false);
+            return Redirect(returnUrl);
+         case AbpLoginResultType.UnknownExternalLogin:
+            return await RegisterForExternalLogin(externalLoginInfo);
+         default:
+            throw _abpLoginResultTypeHelper.CreateExceptionForFailedLoginAttempt(
+                loginResult.Result,
+                externalLoginInfo.Principal.FindFirstValue(ClaimTypes.Email) ?? externalLoginInfo.ProviderKey,
+                tenancyName
+            );
+      }
+   }
 
-        var viewModel = new RegisterViewModel
-        {
-            EmailAddress = email,
-            Name = nameinfo.name,
-            Surname = nameinfo.surname,
-            IsExternalLogin = true,
-            ExternalLoginAuthSchema = externalLoginInfo.LoginProvider
-        };
+   private async Task<ActionResult> RegisterForExternalLogin(ExternalLoginInfo externalLoginInfo)
+   {
+      var email = externalLoginInfo.Principal.FindFirstValue(ClaimTypes.Email);
+      var nameinfo = ExternalLoginInfoHelper.GetNameAndSurnameFromClaims(externalLoginInfo.Principal.Claims.ToList());
 
-        if (nameinfo.name != null &&
-            nameinfo.surname != null &&
-            email != null)
-        {
-            return await Register(viewModel);
-        }
+      var viewModel = new RegisterViewModel
+      {
+         EmailAddress = email,
+         Name = nameinfo.name,
+         Surname = nameinfo.surname,
+         IsExternalLogin = true,
+         ExternalLoginAuthSchema = externalLoginInfo.LoginProvider
+      };
 
-        return RegisterView(viewModel);
-    }
+      if (nameinfo.name != null &&
+          nameinfo.surname != null &&
+          email != null)
+      {
+         return await Register(viewModel);
+      }
 
-    [UnitOfWork]
-    protected virtual async Task<List<Tenant>> FindPossibleTenantsOfUserAsync(UserLoginInfo login)
-    {
-        List<User> allUsers;
-        using (_unitOfWorkManager.Current.DisableFilter(AbpDataFilters.MayHaveTenant))
-        {
-            allUsers = await _userManager.FindAllAsync(login);
-        }
+      return RegisterView(viewModel);
+   }
 
-        return allUsers
-            .Where(u => u.TenantId != null)
-            .Select(u => AsyncHelper.RunSync(() => _tenantManager.FindByIdAsync(u.TenantId.Value)))
-            .ToList();
-    }
+   [UnitOfWork]
+   protected virtual async Task<List<Tenant>> FindPossibleTenantsOfUserAsync(UserLoginInfo login)
+   {
+      List<User> allUsers;
+      using (_unitOfWorkManager.Current.DisableFilter(AbpDataFilters.MayHaveTenant))
+      {
+         allUsers = await _userManager.FindAllAsync(login);
+      }
 
-    #endregion
+      return allUsers
+          .Where(u => u.TenantId != null)
+          .Select(u => AsyncHelper.RunSync(() => _tenantManager.FindByIdAsync(u.TenantId.Value)))
+          .ToList();
+   }
 
-    #region 403 Forbidden
+   #endregion
 
-    [Route("/Account/Forbidden")]
-    public ActionResult Error403()
-    {
-        return View();
-    }
+   #region 403 Forbidden
 
-    #endregion
+   [Route("/Account/Forbidden")]
+   public ActionResult Error403()
+   {
+      return View();
+   }
 
-    #region Helpers
+   #endregion
 
-    public ActionResult RedirectToAppHome()
-    {
-        return RedirectToAction("Index", "Home");
-    }
+   #region Helpers
 
-    public string GetAppHomeUrl()
-    {
-        return Url.Action("Index", "About");
-    }
+   public ActionResult RedirectToAppHome()
+   {
+      return RedirectToAction("Index", "Home");
+   }
 
-    #endregion
+   public string GetAppHomeUrl()
+   {
+      return Url.Action("Index", "About");
+   }
 
-    #region Change Tenant
+   #endregion
 
-    public async Task<ActionResult> TenantChangeModal()
-    {
-        var loginInfo = await _sessionAppService.GetCurrentLoginInformations();
-        return View("/Views/Shared/Components/TenantChange/_ChangeModal.cshtml", new ChangeModalViewModel
-        {
-            TenancyName = loginInfo.Tenant?.TenancyName
-        });
-    }
+   #region Change Tenant
 
-    #endregion
+   public async Task<ActionResult> TenantChangeModal()
+   {
+      var loginInfo = await _sessionAppService.GetCurrentLoginInformations();
+      return View("/Views/Shared/Components/TenantChange/_ChangeModal.cshtml", new ChangeModalViewModel
+      {
+         TenancyName = loginInfo.Tenant?.TenancyName
+      });
+   }
 
-    #region Common
+   #endregion
 
-    private string GetTenancyNameOrNull()
-    {
-        if (!AbpSession.TenantId.HasValue)
-        {
-            return null;
-        }
+   #region Common
 
-        return _tenantCache.GetOrNull(AbpSession.TenantId.Value)?.TenancyName;
-    }
+   private string GetTenancyNameOrNull()
+   {
+      if (!AbpSession.TenantId.HasValue)
+      {
+         return null;
+      }
 
-    private string NormalizeReturnUrl(string returnUrl, Func<string> defaultValueBuilder = null)
-    {
-        if (defaultValueBuilder == null)
-        {
-            defaultValueBuilder = GetAppHomeUrl;
-        }
+      return _tenantCache.GetOrNull(AbpSession.TenantId.Value)?.TenancyName;
+   }
 
-        if (returnUrl.IsNullOrEmpty())
-        {
-            return defaultValueBuilder();
-        }
+   private string NormalizeReturnUrl(string returnUrl, Func<string> defaultValueBuilder = null)
+   {
+      if (defaultValueBuilder == null)
+      {
+         defaultValueBuilder = GetAppHomeUrl;
+      }
 
-        if (Url.IsLocalUrl(returnUrl))
-        {
-            return returnUrl;
-        }
+      if (returnUrl.IsNullOrEmpty())
+      {
+         return defaultValueBuilder();
+      }
 
-        return defaultValueBuilder();
-    }
+      if (Url.IsLocalUrl(returnUrl))
+      {
+         return returnUrl;
+      }
 
-    #endregion
+      return defaultValueBuilder();
+   }
 
-    #region Etc
+   #endregion
 
-    /// <summary>
-    /// This is a demo code to demonstrate sending notification to default tenant admin and host admin uers.
-    /// Don't use this code in production !!!
-    /// </summary>
-    /// <param name="message"></param>
-    /// <returns></returns>
-    [AbpMvcAuthorize]
-    public async Task<ActionResult> TestNotification(string message = "")
-    {
-        if (message.IsNullOrEmpty())
-        {
-            message = "This is a test notification, created at " + Clock.Now;
-        }
+   #region Etc
 
-        var defaultTenantAdmin = new UserIdentifier(1, 2);
-        var hostAdmin = new UserIdentifier(null, 1);
+   /// <summary>
+   /// This is a demo code to demonstrate sending notification to default tenant admin and host admin uers.
+   /// Don't use this code in production !!!
+   /// </summary>
+   /// <param name="message"></param>
+   /// <returns></returns>
+   [AbpMvcAuthorize]
+   public async Task<ActionResult> TestNotification(string message = "")
+   {
+      if (message.IsNullOrEmpty())
+      {
+         message = "This is a test notification, created at " + Clock.Now;
+      }
 
-        await _notificationPublisher.PublishAsync(
-                "App.SimpleMessage",
-                new MessageNotificationData(message),
-                severity: NotificationSeverity.Info,
-                userIds: new[] { defaultTenantAdmin, hostAdmin }
-             );
+      var defaultTenantAdmin = new UserIdentifier(1, 2);
+      var hostAdmin = new UserIdentifier(null, 1);
 
-        return Content("Sent notification: " + message);
-    }
+      await _notificationPublisher.PublishAsync(
+              "App.SimpleMessage",
+              new MessageNotificationData(message),
+              severity: NotificationSeverity.Info,
+              userIds: new[] { defaultTenantAdmin, hostAdmin }
+           );
 
-    #endregion
+      return Content("Sent notification: " + message);
+   }
+
+   #endregion
 }

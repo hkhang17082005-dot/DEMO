@@ -1,0 +1,135 @@
+@using exam_webs.Web.Controllers.apis.Exam
+@model ExamResultViewModel
+
+<style>
+   .result-card {
+      border-radius: 15px;
+      border: none;
+   }
+
+   .stat-box {
+      border-radius: 10px;
+      padding: 20px;
+      text-align: center;
+      color: white;
+   }
+
+   .option-item {
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      border: 1px solid #dee2e6;
+      display: flex;
+      align-items: center;
+   }
+
+   .correct-answer {
+      background-color: #d4edda;
+      border-color: #c3e6cb;
+      color: #155724;
+      font-weight: 500;
+   }
+
+   .wrong-answer {
+      background-color: #f8d7da;
+      border-color: #f5c6cb;
+      color: #721c24;
+   }
+
+   .not-selected-correct {
+      border: 2px dashed #28a745;
+   }
+
+   /* Viền xanh đứt đoạn cho đáp án đúng mà user ko chọn */
+</style>
+
+<div class="container py-5">
+   <div class="row mb-4">
+      <div class="col-md-4">
+         <div class="stat-box bg-primary shadow">
+            <h6 class="text-uppercase mb-1" style="opacity: 0.8">Điểm số</h6>
+            <h2 class="display-4 font-weight-bold mb-0">@Model.Score</h2>
+         </div>
+      </div>
+      <div class="col-md-4">
+         <div class="stat-box bg-success shadow">
+            <h6 class="text-uppercase mb-1" style="opacity: 0.8">Số câu đúng</h6>
+            <h2 class="display-4 font-weight-bold mb-0">@Model.TotalCorrect/@Model.TotalQuestions</h2>
+         </div>
+      </div>
+      <div class="col-md-4">
+         <div class="stat-box bg-info shadow">
+            <h6 class="text-uppercase mb-1" style="opacity: 0.8">Thời gian nộp</h6>
+            <h2 class="h3 font-weight-bold mt-3">@Model.EndTime.ToString("HH:mm dd/MM")</h2>
+         </div>
+      </div>
+   </div>
+
+   <div class="card result-card shadow-sm">
+      <div class="card-header bg-white py-3">
+         <h4 class="mb-0 text-dark">Chi tiết bài làm: <span class="text-primary">@Model.ExamName</span></h4>
+      </div>
+      <div class="card-body p-4">
+         @for (int i = 0; i < Model.Questions.Count; i++)
+         {
+            var q = Model.Questions[i];
+            <div class="question-wrap mb-5">
+               <p class="font-weight-bold mb-3">Câu @(i + 1): @q.Title</p>
+
+               @if (!string.IsNullOrEmpty(q.ReadingText))
+               {
+                  <div class="alert alert-light border mb-3">@Html.Raw(q.ReadingText)</div>
+               }
+
+               <div class="options-list">
+                  @foreach (var opt in q.Options)
+                  {
+                     var isUserSelected = q.SelectedOptionId == opt.Id;
+                     var isCorrect = opt.IsCorrect;
+
+                     string statusClass = "";
+                     if (isCorrect) statusClass = "correct-answer";
+                     if (isUserSelected && !isCorrect) statusClass = "wrong-answer";
+                     if (!isUserSelected && isCorrect) statusClass = "correct-answer not-selected-correct";
+
+                     <div class="option-item @statusClass">
+                        <div class="mr-3">
+                           @if (isUserSelected && isCorrect)
+                           {
+                              <i class="fas fa-check-circle fa-lg"></i>
+                           }
+                           else if (isUserSelected && !isCorrect)
+                           {
+
+                              <i class="fas fa-times-circle fa-lg"></i>
+                           }
+                           else if (isCorrect)
+                           {
+
+                              <i class="fas fa-arrow-right fa-lg"></i>
+                           }
+                           else
+                           {
+
+                              <i class="far fa-circle fa-lg"></i>
+                           }
+                        </div>
+                        <div>
+                           @opt.Text
+                           @if (isUserSelected)
+                           {
+                              <small class="ml-2 font-italic">(Lựa chọn của bạn)</small>
+                           }
+                        </div>
+                     </div>
+                  }
+               </div>
+            </div>
+            <hr />
+         }
+      </div>
+      <div class="card-footer bg-white text-center py-4">
+         <a href="/Student/Dashboard" class="btn btn-outline-primary btn-lg px-5">Quay lại danh sách đề thi</a>
+      </div>
+   </div>
+</div>

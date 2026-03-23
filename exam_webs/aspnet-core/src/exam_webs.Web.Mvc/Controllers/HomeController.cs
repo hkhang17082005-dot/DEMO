@@ -5,10 +5,10 @@ using Microsoft.AspNetCore.Mvc;
 namespace exam_webs.Web.Controllers;
 
 [AbpMvcAuthorize]
-public class HomeController : exam_websControllerBase
+public class HomeController : Exam_websControllerBase
 {
-    public ActionResult Index()
-    {
-        return View();
-    }
+   public ActionResult Index()
+   {
+      return View();
+   }
 }

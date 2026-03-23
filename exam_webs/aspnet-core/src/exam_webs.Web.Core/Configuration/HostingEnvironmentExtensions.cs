@@ -4,11 +4,11 @@ using Microsoft.Extensions.Hosting;
 
 namespace exam_webs.Configuration
 {
-    public static class HostingEnvironmentExtensions
-    {
-        public static IConfigurationRoot GetAppConfiguration(this IWebHostEnvironment env)
-        {
-            return AppConfigurations.Get(env.ContentRootPath, env.EnvironmentName, env.IsDevelopment());
-        }
-    }
+   public static class HostingEnvironmentExtensions
+   {
+      public static IConfigurationRoot GetAppConfiguration(this IWebHostEnvironment env)
+      {
+         return AppConfigurations.Get(env.ContentRootPath, env.EnvironmentName, env.IsDevelopment());
+      }
+   }
 }

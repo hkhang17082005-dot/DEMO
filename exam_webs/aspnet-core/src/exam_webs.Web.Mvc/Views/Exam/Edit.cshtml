@@ -1,0 +1,115 @@
+@using exam_webs.Web.Controllers.apis.Exam
+@model ExamDTO
+
+<section class="content" id="exam-edit-app">
+   <div class="card card-primary card-outline">
+      <div class="card-header">
+         <h3 class="card-title font-weight-bold">
+            <i class="fas fa-edit mr-2 text-primary"></i>Chỉnh sửa đề thi: @Model.Name
+         </h3>
+         <div class="card-tools">
+            <a href="/details/@Model.Id" class="btn btn-outline-secondary mr-2 shadow-sm">
+               <i class="fas fa-times mr-1"></i> HỦY BỎ
+            </a>
+
+            <button type="button" class="btn btn-success shadow-sm" onclick="saveAll()">
+               <i class="fas fa-save mr-1"></i> LƯU TẤT CẢ THAY ĐỔI
+            </a>
+         </div>
+      </div>
+      <div class="card-body">
+         <!-- Thông tin chung -->
+         <div class="row mb-4 bg-light p-3 rounded">
+            <input type="hidden" id="examId" value="@Model.Id" />
+            <div class="col-md-6">
+               <label>Tên bài thi</label>
+               <input type="text" id="examName" class="form-control" value="@Model.Name" />
+            </div>
+            <div class="col-md-6">
+               <label>Mô tả</label>
+               <textarea id="examDesc" class="form-control">@Model.Description</textarea>
+            </div>
+         </div>
+
+         <!-- Danh sách câu hỏi -->
+         <div id="questions-container">
+            @foreach (var q in Model.Questions)
+            {
+               <div class="question-block border rounded p-3 mb-4 shadow-sm" data-id="@q.Id">
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                     <label class="text-primary font-weight-bold mb-0">Câu hỏi @q.Id: @q.TitleQuestion</label>
+
+                     <div class="custom-control custom-switch custom-switch-off-danger custom-switch-on-success">
+                        <input type="checkbox" class="custom-control-input q-shuffle" id="shuffle_@q.Id" @(q.Shuffle ?
+                                                                                                                                                      "checked" : "")>
+                        <label class="custom-control-label font-weight-normal" for="shuffle_@q.Id">Trộn đáp án</label>
+                     </div>
+                  </div>
+
+                  <div class="row">
+                     @foreach (var opt in q.Options)
+                     {
+                        <div class="col-md-6 mb-2 option-row" data-id="@opt.Id">
+                           <div class="input-group">
+                              <div class="input-group-prepend">
+                                 <div class="input-group-text">
+                                    <input type="radio" name="correct_@q.Id" class="opt-iscorrect" @(opt.IsCorrect ? "checked" : "")>
+                                 </div>
+                              </div>
+                              <input type="text" class="form-control opt-text" value="@opt.OptionText">
+                           </div>
+                        </div>
+                     }
+                  </div>
+               </div>
+            }
+         </div>
+      </div>
+   </div>
+</section>
+
+<script>
+   function saveAll() {
+      let data = {
+         examId: $('#examId').val(),
+         name: $('#examName').val(),
+         description: $('#examDesc').val(),
+         questions: []
+      };
+
+      $('.question-block').each(function () {
+         let qBlock = $(this);
+         let question = {
+            id: qBlock.data('id'),
+            titleQuestion: qBlock.find('.q-title').val(),
+            options: []
+         };
+
+         qBlock.find('.option-row').each(function () {
+            let oRow = $(this);
+            question.options.push({
+               id: oRow.data('id'),
+               optionText: oRow.find('.opt-text').val(),
+               isCorrect: oRow.find('.opt-iscorrect').is(':checked')
+            });
+         });
+
+         data.questions.push(question);
+      });
+
+      // Gửi AJAX về Server
+      $.ajax({
+         url: '/Exam/SaveBulk',
+         type: 'POST',
+         contentType: 'application/json',
+         data: JSON.stringify(data),
+         success: function (res) {
+            abp.notify.success('Đã lưu toàn bộ thay đổi thành công!');
+            window.location.href = '/Exam/Details/' + data.examId;
+         },
+         error: function (err) {
+            abp.notify.error('Có lỗi xảy ra khi lưu!');
+         }
+      });
+   }
+</script>
