@@ -129,9 +129,8 @@ public partial class ExamService(
 
          if (text.StartsWith("[PART:") && text.EndsWith(":START]"))
          {
-            currentPart = text.Split(':')[1]; // Lấy Part Number
+            currentPart = text.Split(':')[1];
             currentPartParagraphs.Clear();
-
             continue;
          }
 
@@ -156,6 +155,165 @@ public partial class ExamService(
 
          currentPartParagraphs.Add(para);
       }
+   }
+
+   // ========== CHỨC NĂNG 2: TẠO ĐỀ THI TỪ NGÂN HÀNG CÂU HỎI ==========
+   // Giải pháp: Parse toàn bộ câu hỏi từ file Word vào một "exam tạm",
+   // sau đó random chọn đúng số lượng theo cấu hình từng Part,
+   // rồi tạo đề thi mới với các câu hỏi đã chọn.
+   public async Task<int> CreateExamFromBank(
+      Stream fileStream,
+      string examName,
+      int durationMinutes,
+      int part5Count,
+      int part6GroupCount,
+      int part6SingleCount,
+      int part7GroupCount,
+      int part7SingleCount)
+   {
+      // Bước 1: Tạo exam tạm để parse toàn bộ câu hỏi từ file
+      var tempExamId = await _examRepository.InsertAndGetIdAsync(new ExamEntity
+      {
+         Name = "__BANK_TEMP__",
+         DurationMinutes = 0,
+         IsActive = false
+      });
+
+      // Bước 2: Parse file Word vào exam tạm
+      using var document = DocX.Load(fileStream);
+      List<Paragraph> currentPartParagraphs = [];
+      string currentPart = "";
+
+      foreach (var para in document.Paragraphs)
+      {
+         var text = para.Text.Trim();
+         if (string.IsNullOrEmpty(text)) continue;
+
+         if (text.StartsWith("[PART:") && text.EndsWith(":START]"))
+         {
+            currentPart = text.Split(':')[1];
+            currentPartParagraphs.Clear();
+            continue;
+         }
+
+         if (text.StartsWith("[PART:") && text.EndsWith(":END]"))
+         {
+            IPartParser parser = currentPart switch
+            {
+               "5" => new Part5Parser(_questionRepository),
+               "6" => new ReadingPartParser(_questionRepository),
+               "7" => new ReadingPart7Parser(_questionRepository),
+               _ => null
+            };
+
+            if (parser != null) await parser.ParseAsync(currentPartParagraphs, tempExamId);
+            continue;
+         }
+
+         currentPartParagraphs.Add(para);
+      }
+
+      // Bước 3: Lấy toàn bộ câu hỏi từ exam tạm
+      var allQuestions = await _questionRepository.GetAll()
+          .Include(q => q.Options)
+          .Where(q => q.ExamId == tempExamId)
+          .ToListAsync();
+
+      var rng = new Random();
+
+      // Phân loại câu hỏi theo Part
+      // Part 5: không có ReadingText
+      var part5Questions = allQuestions
+          .Where(q => string.IsNullOrEmpty(q.ReadingText))
+          .OrderBy(_ => rng.Next())
+          .Take(part5Count)
+          .ToList();
+
+      // Part 6 & 7: có ReadingText
+      var questionsWithReading = allQuestions
+          .Where(q => !string.IsNullOrEmpty(q.ReadingText))
+          .ToList();
+
+      // Nhóm theo ReadingText
+      var groups = questionsWithReading
+          .GroupBy(q => q.ReadingText)
+          .ToList();
+
+      // Part 6: nhóm nhỏ hơn (thường 2-3 câu/đoạn)
+      var part6Groups = groups.Where(g => g.Count() <= 4).ToList();
+      // Part 7: nhóm lớn hơn (thường 4-5 câu/đoạn)
+      var part7Groups = groups.Where(g => g.Count() > 4).ToList();
+
+      // Chọn câu nhóm từ Part 6
+      var selectedPart6 = part6Groups
+          .OrderBy(_ => rng.Next())
+          .Take(part6GroupCount)
+          .SelectMany(g => g)
+          .ToList();
+
+      // Chọn câu đơn từ Part 6 (không thuộc nhóm đã chọn)
+      var part6SinglePool = questionsWithReading
+          .Where(q => !selectedPart6.Contains(q))
+          .OrderBy(_ => rng.Next())
+          .Take(part6SingleCount)
+          .ToList();
+
+      // Chọn câu nhóm từ Part 7
+      var selectedPart7 = part7Groups
+          .OrderBy(_ => rng.Next())
+          .Take(part7GroupCount)
+          .SelectMany(g => g)
+          .ToList();
+
+      // Chọn câu đơn từ Part 7
+      var part7SinglePool = questionsWithReading
+          .Where(q => !selectedPart7.Contains(q) && !selectedPart6.Contains(q) && !part6SinglePool.Contains(q))
+          .OrderBy(_ => rng.Next())
+          .Take(part7SingleCount)
+          .ToList();
+
+      // Bước 4: Tạo exam mới với các câu đã chọn
+      var newExamId = await _examRepository.InsertAndGetIdAsync(new ExamEntity
+      {
+         Name = examName,
+         DurationMinutes = durationMinutes,
+         IsActive = true
+      });
+
+      // Gán câu hỏi vào exam mới
+      var selectedQuestions = part5Questions
+          .Concat(selectedPart6)
+          .Concat(part6SinglePool)
+          .Concat(selectedPart7)
+          .Concat(part7SinglePool)
+          .ToList();
+
+      foreach (var q in selectedQuestions)
+      {
+         await _questionRepository.InsertAsync(new Question
+         {
+            ExamId = newExamId,
+            TitleQuestion = q.TitleQuestion,
+            ReadingText = q.ReadingText,
+            QuestionType = q.QuestionType,
+            Shuffle = q.Shuffle,
+            Options = q.Options.Select(o => new QuestionOption
+            {
+               OptionText = o.OptionText,
+               IsCorrect = o.IsCorrect
+            }).ToList()
+         });
+      }
+
+      // Bước 5: Xóa exam tạm
+      var tempQuestions = await _questionRepository.GetAllListAsync(q => q.ExamId == tempExamId);
+      foreach (var q in tempQuestions)
+         await _questionRepository.DeleteAsync(q);
+
+      var tempExam = await _examRepository.GetAsync(tempExamId);
+      await _examRepository.DeleteAsync(tempExam);
+
+      return newExamId;
    }
 
    public async Task BulkUpdateExam(BulkEditExamDto input)
@@ -188,5 +346,4 @@ public partial class ExamService(
 
       await _examRepository.UpdateAsync(exam);
    }
-
 }

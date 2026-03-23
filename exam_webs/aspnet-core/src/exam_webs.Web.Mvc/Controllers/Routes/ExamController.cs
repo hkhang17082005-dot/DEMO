@@ -16,12 +16,18 @@ public class ExamController(ExamService examService) : Exam_websControllerBase
    public async Task<IActionResult> Index()
    {
       var listExamsDTO = await _examService.GetListExamsForTeacher();
-
       return View(listExamsDTO);
    }
 
    [AbpMvcAuthorize(PermissionNames.Pages_Exams)]
    public async Task<IActionResult> Create()
+   {
+      return View();
+   }
+
+   // ========== CHỨC NĂNG 2: TẠO ĐỀ TỪ NGÂN HÀNG CÂU HỎI ==========
+   [AbpMvcAuthorize(PermissionNames.Pages_Exams)]
+   public IActionResult CreateFromBank()
    {
       return View();
    }

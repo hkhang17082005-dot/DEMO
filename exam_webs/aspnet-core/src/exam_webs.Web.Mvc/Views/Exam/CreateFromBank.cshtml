@@ -1,0 +1,182 @@
+@{
+    ViewBag.Title = "Tạo đề thi từ Ngân hàng câu hỏi";
+}
+
+<div class="container-fluid pt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-primary font-weight-bold">
+            <i class="fas fa-database mr-2"></i>Tạo đề thi từ Ngân hàng câu hỏi
+        </h2>
+        <a href="/Exam" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left mr-1"></i> Quay lại
+        </a>
+    </div>
+
+    <div class="card shadow-sm border-0 rounded-lg">
+        <div class="card-header bg-primary text-white py-3">
+            <h5 class="mb-0"><i class="fas fa-cogs mr-2"></i>Cấu hình đề thi</h5>
+        </div>
+        <div class="card-body p-4">
+
+            <!-- Thông tin đề thi -->
+            <div class="form-group">
+                <label class="font-weight-bold">Tên bài thi <span class="text-danger">*</span></label>
+                <input type="text" id="examName" class="form-control" placeholder="Nhập tên bài thi..." />
+            </div>
+
+            <div class="form-group">
+                <label class="font-weight-bold">Thời gian làm bài (phút)</label>
+                <input type="number" id="examDuration" class="form-control" value="75" min="1" />
+            </div>
+
+            <div class="form-group">
+                <label class="font-weight-bold">Upload file Word ngân hàng câu hỏi (.docx) <span
+                    class="text-danger">*</span></label>
+                    <div class="input-group">
+                        <input type="text" id="fileNameDisplay" class="form-control" placeholder="Bấm để chọn file..."
+                               readonly />
+                        <div class="input-group-append">
+                            <button class="btn btn-outline-secondary" type="button"
+                                    onclick="document.getElementById('bankFile').click()">
+                                Browse
+                            </button>
+                        </div>
+                    </div>
+                    <input type="file" id="bankFile" accept=".docx" style="display:none"
+                           onchange="document.getElementById('fileNameDisplay').value = this.files[0]?.name || ''" />
+                    <small class="text-muted">File Word chứa toàn bộ ngân hàng câu hỏi TOEIC</small>
+                </div>
+
+                <hr />
+
+                <!-- Cấu hình số lượng câu hỏi -->
+                <h5 class="font-weight-bold text-dark mb-3">
+                    <i class="fas fa-sliders-h mr-2 text-primary"></i>Cấu hình số lượng câu hỏi
+                </h5>
+
+                <div class="row">
+                    <!-- Part 5 -->
+                    <div class="col-md-4">
+                        <div class="card border-primary mb-3">
+                            <div class="card-header bg-primary text-white">
+                                <strong>Part 5 — Incomplete Sentences</strong>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group mb-0">
+                                    <label>Số câu hỏi</label>
+                                    <input type="number" id="part5Count" class="form-control" value="10" min="0" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Part 6 -->
+                    <div class="col-md-4">
+                        <div class="card border-success mb-3">
+                            <div class="card-header bg-success text-white">
+                                <strong>Part 6 — Text Completion</strong>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label>Câu hỏi nhóm (có đoạn văn)</label>
+                                    <input type="number" id="part6GroupCount" class="form-control" value="2" min="0" />
+                                </div>
+                                <div class="form-group mb-0">
+                                    <label>Câu hỏi đơn</label>
+                                    <input type="number" id="part6SingleCount" class="form-control" value="3" min="0" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Part 7 -->
+                    <div class="col-md-4">
+                        <div class="card border-warning mb-3">
+                            <div class="card-header bg-warning text-dark">
+                                <strong>Part 7 — Reading Comprehension</strong>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label>Câu hỏi nhóm (có đoạn văn)</label>
+                                    <input type="number" id="part7GroupCount" class="form-control" value="5" min="0" />
+                                </div>
+                                <div class="form-group mb-0">
+                                    <label>Câu hỏi đơn</label>
+                                    <input type="number" id="part7SingleCount" class="form-control" value="10" min="0" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tổng số câu -->
+                <div class="alert alert-info mt-2">
+                    <i class="fas fa-info-circle mr-2"></i>
+                    Tổng số câu hỏi sẽ được tạo: <strong id="totalCount">30</strong> câu
+                </div>
+
+                <button type="button" class="btn btn-primary btn-lg px-5" onclick="submitBankExam()">
+                    <i class="fas fa-magic mr-2"></i>Tạo đề thi ngẫu nhiên
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tính tổng số câu hỏi
+        function updateTotal() {
+            const p5 = parseInt(document.getElementById('part5Count').value) || 0;
+            const p6g = parseInt(document.getElementById('part6GroupCount').value) || 0;
+            const p6s = parseInt(document.getElementById('part6SingleCount').value) || 0;
+            const p7g = parseInt(document.getElementById('part7GroupCount').value) || 0;
+            const p7s = parseInt(document.getElementById('part7SingleCount').value) || 0;
+            document.getElementById('totalCount').innerText = p5 + p6g + p6s + p7g + p7s;
+        }
+
+        document.querySelectorAll('input[type=number]').forEach(el => {
+            el.addEventListener('input', updateTotal);
+        });
+
+        function submitBankExam() {
+            const examName = document.getElementById('examName').value.trim();
+            const file = document.getElementById('bankFile').files[0];
+
+            if (!examName) { abp.notify.warn('Vui lòng nhập tên bài thi!'); return; }
+            if (!file) { abp.notify.warn('Vui lòng chọn file Word!'); return; }
+
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('examName', examName);
+            formData.append('durationMinutes', document.getElementById('examDuration').value);
+            formData.append('part5Count', document.getElementById('part5Count').value);
+            formData.append('part6GroupCount', document.getElementById('part6GroupCount').value);
+            formData.append('part6SingleCount', document.getElementById('part6SingleCount').value);
+            formData.append('part7GroupCount', document.getElementById('part7GroupCount').value);
+            formData.append('part7SingleCount', document.getElementById('part7SingleCount').value);
+
+            abp.ui.setBusy();
+
+            $.ajax({
+                url: '/api/ExamAPI/CreateFromBank',
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function (data) {
+                    abp.ui.clearBusy();
+                    if (data.success) {
+                        abp.notify.success('Tạo đề thi thành công!');
+                        setTimeout(() => window.location.href = '/Exam', 1500);
+                    } else {
+                        abp.notify.error(data.error || 'Có lỗi xảy ra!');
+                    }
+                },
+                error: function (xhr) {
+                    abp.ui.clearBusy();
+                    abp.notify.error('Lỗi: ' + (xhr.responseJSON?.error || xhr.statusText));
+                }
+            });
+        }
+
+        updateTotal();
+    </script>

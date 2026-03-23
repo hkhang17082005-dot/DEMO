@@ -65,8 +65,11 @@
             </h1>
          </div>
          <div class="col-sm-6 text-right">
-            <a href="/Exam/Create" class="btn btn-primary btn-lg shadow-sm">
+            <a href="/Exam/Create" class="btn btn-primary btn-lg shadow-sm mr-2">
                <i class="fa fa-plus-circle"></i> Tạo bài thi mới
+            </a>
+            <a href="/Exam/CreateFromBank" class="btn btn-success btn-lg shadow-sm">
+               <i class="fas fa-database"></i> Tạo từ ngân hàng
             </a>
          </div>
       </div>
@@ -149,7 +152,7 @@
 
                      <div class="card-footer bg-transparent border-top-0">
                         <div class="btn-group w-100">
-                           <a asp-action="GetDetails"                                 asp-route-id="@exam.Id"
+                           <a asp-action="GetDetails" asp-route-id="@exam.Id"
                               class="btn btn-primary btn-sm rounded shadow-sm">
                               <i class="fas fa-eye"></i> Xem chi tiết
                            </a>

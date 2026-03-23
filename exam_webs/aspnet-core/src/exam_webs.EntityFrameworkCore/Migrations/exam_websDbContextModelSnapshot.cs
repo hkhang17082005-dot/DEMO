@@ -1903,6 +1903,8 @@ namespace exam_webs.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("ExamId");
+
                     b.ToTable("UserExams");
                 });
 
@@ -2188,6 +2190,17 @@ namespace exam_webs.Migrations
                         .IsRequired();
 
                     b.Navigation("UserExam");
+                });
+
+            modelBuilder.Entity("exam_webs.UserExam.UserExam", b =>
+                {
+                    b.HasOne("exam_webs.Exams.Exam", "Exam")
+                        .WithMany()
+                        .HasForeignKey("ExamId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Exam");
                 });
 
             modelBuilder.Entity("Abp.Application.Features.EditionFeatureSetting", b =>

@@ -40,96 +40,224 @@
       border: 2px dashed #28a745;
    }
 
-   /* Viền xanh đứt đoạn cho đáp án đúng mà user ko chọn */
+   /* ===== CHỨC NĂNG 3: CARD KẾT QUẢ XUẤT ẢNH ===== */
+   #result-certificate {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      border-radius: 20px;
+      padding: 40px;
+      color: white;
+      text-align: center;
+      max-width: 600px;
+      margin: 0 auto;
+   }
+
+   #result-certificate .school-logo {
+      width: 80px;
+      height: 80px;
+      background: white;
+      border-radius: 50%;
+      margin: 0 auto 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+   }
+
+   #result-certificate .score-circle {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      border: 6px solid #ffd700;
+      margin: 20px auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.1);
+   }
 </style>
 
 <div class="container py-5">
-   <div class="row mb-4">
-      <div class="col-md-4">
-         <div class="stat-box bg-primary shadow">
-            <h6 class="text-uppercase mb-1" style="opacity: 0.8">Điểm số</h6>
-            <h2 class="display-4 font-weight-bold mb-0">@Model.Score</h2>
+
+   <!-- ===== CHỨC NĂNG 3: CARD KẾT QUẢ XUẤT ẢNH ===== -->
+   <div id="result-certificate" class="mb-4 shadow-lg">
+      <div class="school-logo">🎓</div>
+      <h5 class="text-warning font-weight-bold mb-1" style="letter-spacing: 2px;">TRƯỜNG ĐẠI HỌC</h5>
+      <p class="mb-3" style="opacity: 0.8; font-size: 0.9rem;">KẾT QUẢ BÀI THI TOEIC READING</p>
+      <h6 class="text-white mb-4" style="opacity: 0.9;">@Model.ExamName</h6>
+
+      <div class="score-circle">
+         <span style="font-size: 2.5rem; font-weight: bold; color: #ffd700;">@Model.Score</span>
+         <span style="font-size: 0.8rem; opacity: 0.8;">ĐIỂM</span>
+      </div>
+
+      <div class="row mt-3 mx-0" style="gap: 10px; justify-content: center;">
+         <div style="background: rgba(255,255,255,0.15); border-radius: 10px; padding: 12px 25px;">
+            <div style="font-size: 1.5rem; font-weight: bold; color: #4ade80;">@Model.TotalCorrect</div>
+            <div style="font-size: 0.75rem; opacity: 0.8;">Câu đúng</div>
          </div>
-      </div>
-      <div class="col-md-4">
-         <div class="stat-box bg-success shadow">
-            <h6 class="text-uppercase mb-1" style="opacity: 0.8">Số câu đúng</h6>
-            <h2 class="display-4 font-weight-bold mb-0">@Model.TotalCorrect/@Model.TotalQuestions</h2>
+         <div style="background: rgba(255,255,255,0.15); border-radius: 10px; padding: 12px 25px;">
+            <div style="font-size: 1.5rem; font-weight: bold;">@Model.TotalQuestions</div>
+            <div style="font-size: 0.75rem; opacity: 0.8;">Tổng câu</div>
          </div>
-      </div>
-      <div class="col-md-4">
-         <div class="stat-box bg-info shadow">
-            <h6 class="text-uppercase mb-1" style="opacity: 0.8">Thời gian nộp</h6>
-            <h2 class="h3 font-weight-bold mt-3">@Model.EndTime.ToString("HH:mm dd/MM")</h2>
-         </div>
-      </div>
-   </div>
-
-   <div class="card result-card shadow-sm">
-      <div class="card-header bg-white py-3">
-         <h4 class="mb-0 text-dark">Chi tiết bài làm: <span class="text-primary">@Model.ExamName</span></h4>
-      </div>
-      <div class="card-body p-4">
-         @for (int i = 0; i < Model.Questions.Count; i++)
-         {
-            var q = Model.Questions[i];
-            <div class="question-wrap mb-5">
-               <p class="font-weight-bold mb-3">Câu @(i + 1): @q.Title</p>
-
-               @if (!string.IsNullOrEmpty(q.ReadingText))
-               {
-                  <div class="alert alert-light border mb-3">@Html.Raw(q.ReadingText)</div>
-               }
-
-               <div class="options-list">
-                  @foreach (var opt in q.Options)
-                  {
-                     var isUserSelected = q.SelectedOptionId == opt.Id;
-                     var isCorrect = opt.IsCorrect;
-
-                     string statusClass = "";
-                     if (isCorrect) statusClass = "correct-answer";
-                     if (isUserSelected && !isCorrect) statusClass = "wrong-answer";
-                     if (!isUserSelected && isCorrect) statusClass = "correct-answer not-selected-correct";
-
-                     <div class="option-item @statusClass">
-                        <div class="mr-3">
-                           @if (isUserSelected && isCorrect)
-                           {
-                              <i class="fas fa-check-circle fa-lg"></i>
-                           }
-                           else if (isUserSelected && !isCorrect)
-                           {
-
-                              <i class="fas fa-times-circle fa-lg"></i>
-                           }
-                           else if (isCorrect)
-                           {
-
-                              <i class="fas fa-arrow-right fa-lg"></i>
-                           }
-                           else
-                           {
-
-                              <i class="far fa-circle fa-lg"></i>
-                           }
-                        </div>
-                        <div>
-                           @opt.Text
-                           @if (isUserSelected)
-                           {
-                              <small class="ml-2 font-italic">(Lựa chọn của bạn)</small>
-                           }
-                        </div>
-                     </div>
-                  }
-               </div>
+         <div style="background: rgba(255,255,255,0.15); border-radius: 10px; padding: 12px 25px;">
+            <div style="font-size: 1.5rem; font-weight: bold; color: #60a5fa;">@(Math.Round((double)Model.TotalCorrect /
+                              Model.TotalQuestions * 100, 1))%</div>
+               <div style="font-size: 0.75rem; opacity: 0.8;">Tỉ lệ đúng</div>
             </div>
-            <hr />
-         }
+         </div>
+
+         <p class="mt-4 mb-0" style="font-size: 0.8rem; opacity: 0.6;">
+            Nộp bài lúc: @Model.EndTime.ToString("HH:mm - dd/MM/yyyy")
+         </p>
       </div>
-      <div class="card-footer bg-white text-center py-4">
-         <a href="/Student/Dashboard" class="btn btn-outline-primary btn-lg px-5">Quay lại danh sách đề thi</a>
+
+      <!-- Nút xuất ảnh/PDF -->
+      <div class="text-center mb-4">
+         <button class="btn btn-warning btn-lg px-4 mr-2 shadow" onclick="exportAsImage()">
+            <i class="fas fa-image mr-2"></i>Tải kết quả (Ảnh)
+         </button>
+         <button class="btn btn-danger btn-lg px-4 shadow" onclick="exportAsPDF()">
+            <i class="fas fa-file-pdf mr-2"></i>Tải kết quả (PDF)
+         </button>
+      </div>
+
+      <!-- Thống kê -->
+      <div class="row mb-4">
+         <div class="col-md-4">
+            <div class="stat-box bg-primary shadow">
+               <h6 class="text-uppercase mb-1" style="opacity: 0.8">Điểm số</h6>
+               <h2 class="display-4 font-weight-bold mb-0">@Model.Score</h2>
+            </div>
+         </div>
+         <div class="col-md-4">
+            <div class="stat-box bg-success shadow">
+               <h6 class="text-uppercase mb-1" style="opacity: 0.8">Số câu đúng</h6>
+               <h2 class="display-4 font-weight-bold mb-0">@Model.TotalCorrect/@Model.TotalQuestions</h2>
+            </div>
+         </div>
+         <div class="col-md-4">
+            <div class="stat-box bg-info shadow">
+               <h6 class="text-uppercase mb-1" style="opacity: 0.8">Thời gian nộp</h6>
+               <h2 class="h3 font-weight-bold mt-3">@Model.EndTime.ToString("HH:mm dd/MM")</h2>
+            </div>
+         </div>
+      </div>
+
+      <div class="card result-card shadow-sm">
+         <div class="card-header bg-white py-3">
+            <h4 class="mb-0 text-dark">Chi tiết bài làm: <span class="text-primary">@Model.ExamName</span></h4>
+         </div>
+         <div class="card-body p-4">
+            @for (int i = 0; i < Model.Questions.Count; i++)
+            {
+               var q = Model.Questions[i];
+               <div class="question-wrap mb-5">
+                  <p class="font-weight-bold mb-3">Câu @(i + 1): @q.Title</p>
+
+                  @if (!string.IsNullOrEmpty(q.ReadingText))
+                  {
+                     <div class="alert alert-light border mb-3">@Html.Raw(q.ReadingText)</div>
+                  }
+
+                  <div class="options-list">
+                     @foreach (var opt in q.Options)
+                     {
+                        var isUserSelected = q.SelectedOptionId == opt.Id;
+                        var isCorrect = opt.IsCorrect;
+
+                        string statusClass = "";
+                        if (isCorrect) statusClass = "correct-answer";
+                        if (isUserSelected && !isCorrect) statusClass = "wrong-answer";
+                        if (!isUserSelected && isCorrect) statusClass = "correct-answer not-selected-correct";
+
+                        <div class="option-item @statusClass">
+                           <div class="mr-3">
+                              @if (isUserSelected && isCorrect)
+                              {
+                                 <i class="fas fa-check-circle fa-lg"></i>
+                              }
+                              else if (isUserSelected && !isCorrect)
+                              {
+                                 <i class="fas fa-times-circle fa-lg"></i>
+                              }
+                              else if (isCorrect)
+                              {
+                                 <i class="fas fa-arrow-right fa-lg"></i>
+                              }
+                              else
+                              {
+                                 <i class="far fa-circle fa-lg"></i>
+                              }
+                           </div>
+                           <div>
+                              @opt.Text
+                              @if (isUserSelected)
+                              {
+                                 <small class="ml-2 font-italic">(Lựa chọn của bạn)</small>
+                              }
+                           </div>
+                        </div>
+                     }
+                  </div>
+               </div>
+               <hr />
+            }
+         </div>
+         <div class="card-footer bg-white text-center py-4">
+            <a href="/Student/Dashboard" class="btn btn-outline-primary btn-lg px-5">Quay lại danh sách đề thi</a>
+         </div>
       </div>
    </div>
-</div>
+
+   <!-- Load html2canvas và jsPDF -->
+   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+   <script>
+      // ===== CHỨC NĂNG 3: XUẤT KẾT QUẢ RA ẢNH =====
+      // Sử dụng html2canvas để chụp card kết quả thành ảnh PNG
+      function exportAsImage() {
+      abp.ui.setBusy();
+      html2canvas(document.getElementById('result-certificate'), {
+      scale: 2,
+      backgroundColor: null,
+      useCORS: true
+      }).then(canvas => {
+      abp.ui.clearBusy();
+      const link = document.createElement('a');
+      link.download = 'ket-qua-thi-toeic.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      abp.notify.success('Đã tải ảnh kết quả!');
+      }).catch(() => {
+      abp.ui.clearBusy();
+      abp.notify.error('Có lỗi khi xuất ảnh!');
+      });
+      }
+
+      // ===== CHỨC NĂNG 3: XUẤT KẾT QUẢ RA PDF =====
+      // Sử dụng html2canvas + jsPDF để tạo file PDF từ card kết quả
+      function exportAsPDF() {
+      abp.ui.setBusy();
+      html2canvas(document.getElementById('result-certificate'), {
+      scale: 2,
+      backgroundColor: null,
+      useCORS: true
+      }).then(canvas => {
+      abp.ui.clearBusy();
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF('p', 'mm', 'a4');
+      const imgData = canvas.toDataURL('image/png');
+      const pdfWidth = pdf.internal.pageSize.getWidth();
+      const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+      const marginTop = (pdf.internal.pageSize.getHeight() - pdfHeight) / 2;
+      pdf.addImage(imgData, 'PNG', 0, marginTop > 0 ? marginTop : 10, pdfWidth, pdfHeight);
+      pdf.save('ket-qua-thi-toeic.pdf');
+      abp.notify.success('Đã tải PDF kết quả!');
+      }).catch(() => {
+      abp.ui.clearBusy();
+      abp.notify.error('Có lỗi khi xuất PDF!');
+      });
+      }
+   </script>

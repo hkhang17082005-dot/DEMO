@@ -1,0 +1,66 @@
+@using exam_webs.Web.Models.Exam
+@model ExamResultViewModel
+
+<div class="container mt-5">
+    <div id="capture-area" class="card shadow" style="padding: 30px; background: white; border-radius: 10px;">
+        <div class="text-center">
+            <h2 class="text-primary">KẾT QUẢ THI TOEIC</h2>
+            <hr />
+            <div class="row text-left mt-4">
+                <div class="col-md-7">
+                    <p><strong>Sinh viên:</strong> @Model.StudentName</p>
+                    <p><strong>Bài thi:</strong> @Model.ExamTitle</p>
+                    <p><strong>Ngày nộp:</strong> @Model.SubmitTime.ToString("dd/MM/yyyy HH:mm")</p>
+                </div>
+                <div class="col-md-5 text-center" style="border-left: 1px solid #dee2e6;">
+                    <h4 class="text-muted">TỔNG ĐIỂM</h4>
+                    <h1 class="display-4 text-danger font-weight-bold">@Model.Score</h1>
+                    <p class="badge badge-success">Đúng @Model.CorrectAnswers / @Model.TotalQuestions câu</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="text-center mt-4">
+        <button id="btn-image" class="btn btn-success mr-2">
+            <i class="fas fa-image"></i> Tải ảnh Kết quả
+        </button>
+        <button id="btn-pdf" class="btn btn-danger">
+            <i class="fas fa-file-pdf"></i> Tải file PDF
+        </button>
+        <br><br>
+        <a href="/" class="btn btn-outline-secondary">Quay về trang chủ</a>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+    // Hàm tải ảnh
+    document.getElementById('btn-image').addEventListener('click', function () {
+    const area = document.getElementById('capture-area');
+    html2canvas(area).then(canvas => {
+    const link = document.createElement('a');
+    link.download = 'KetQua_TOEIC.jpg';
+    link.href = canvas.toDataURL('image/jpeg');
+    link.click();
+    });
+    });
+
+    // Hàm tải PDF
+    document.getElementById('btn-pdf').addEventListener('click', function () {
+    const { jsPDF } = window.jspdf;
+    const area = document.getElementById('capture-area');
+
+    html2canvas(area).then(canvas => {
+    const imgData = canvas.toDataURL('image/png');
+    const pdf = new jsPDF('p', 'mm', 'a4');
+    const pdfWidth = pdf.internal.pageSize.getWidth();
+    const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+
+    pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+    pdf.save('KetQua_TOEIC.pdf');
+    });
+    });
+</script>
